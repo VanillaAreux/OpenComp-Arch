@@ -14,7 +14,8 @@ for path in "$PROFILE/profiledef.sh" "$PACKAGES" "$ROOT_DIR/scripts/build-iso.sh
     [[ -f "$path" ]] || fail "missing required file: $path"
 done
 
-bash -n "$PROFILE/profiledef.sh" "$ROOT_DIR/scripts/build-iso.sh" || fail "shell syntax check failed"
+bash -n "$PROFILE/profiledef.sh" || fail "profile shell syntax check failed"
+bash -n "$ROOT_DIR/scripts/build-iso.sh" || fail "build script shell syntax check failed"
 
 awk '
     /^[[:space:]]*($|#)/ { next }
