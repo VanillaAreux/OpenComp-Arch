@@ -27,5 +27,8 @@ jobs:
       - name: Run OCM validator tests
         run: cargo test --workspace
 
+      - name: Validate example module
+        run: cargo run -p ocm -- validate modules/examples/minimal-desktop
+
       - name: Validate shell scripts and profile
         run: ./scripts/check-profile.sh
