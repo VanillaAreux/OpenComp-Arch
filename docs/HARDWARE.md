@@ -1,6 +1,6 @@
 # OpenComp hardware requirements
 
-OpenComp targets 64-bit Intel and AMD x86_64 computers. It uses KDE Plasma on Wayland, with an Arch Linux base.
+OpenComp targets 64-bit Intel and AMD x86_64 desktops and laptops. It uses KDE Plasma on Wayland with an Arch Linux base.
 
 ## Minimum requirements
 
@@ -10,11 +10,11 @@ OpenComp targets 64-bit Intel and AMD x86_64 computers. It uses KDE Plasma on Wa
 | Memory | 4 GB RAM |
 | Storage | 40 GB free space |
 | Firmware | UEFI x86_64 preferred |
-| Graphics | Intel, AMD, or NVIDIA GPU with a working Linux driver |
+| Graphics | GPU supported by an available Linux driver |
 | Display | 1280 × 720 |
 | Network | Internet connection for installation and updates |
 
-Four gigabytes is the floor, not the comfortable target. KDE can run at 4 GB, but browser tabs and larger applications compete for memory. OpenComp installs zram support to reduce memory pressure. Eight gigabytes or more is recommended.
+Four gigabytes is the floor, not the comfortable target. KDE can run at 4 GB, but browser tabs and larger applications compete for memory. OpenComp configures zram to reduce memory pressure. Eight gigabytes or more is recommended.
 
 ## Recommended requirements
 
@@ -22,31 +22,25 @@ Four gigabytes is the floor, not the comfortable target. KDE can run at 4 GB, bu
 - 8 GB RAM or more.
 - 64 GB or larger SSD.
 - 1920 × 1080 display.
-- Wi-Fi 5 or newer or Ethernet.
+- Wi-Fi or Ethernet with Linux-supported firmware and drivers.
 
 A dedicated GPU is not required for the desktop.
 
-## MSI GF63 Thin 11SC target
+## Hardware detection and drivers
 
-The MSI GF63 Thin 11SC-693 specification lists an Intel Core i5-11400H, NVIDIA GeForce GTX 1650 Max-Q with 4 GB video memory, 8 GB DDR4 memory, a 256 GB NVMe SSD, and Intel Wi-Fi 6 AX201. Other 11SC regional configurations can vary, so the live hardware report checks the actual machine before installation.
+OpenComp includes **Driver Assistant** in the welcome screen and application launcher. It reads PCI and USB hardware information, shows detected graphics and network adapters, and proposes a conservative set of firmware and common graphics packages.
 
-OpenComp's laptop setup script:
-- Installs Intel microcode and the standard Linux firmware package.
-- Installs NetworkManager and Bluetooth support.
-- Enables power-profiles-daemon and thermald.
-- Enables zram using half of system RAM.
-- Detects GTX 1650 / TU117 hardware and installs the current Arch `nvidia-open` and PRIME packages.
+- Intel graphics: Mesa, Vulkan Intel, and Intel media acceleration.
+- AMD graphics: Mesa, Vulkan Radeon, and Mesa video acceleration.
+- NVIDIA Turing-generation and newer: the Arch open-kernel-module driver where detected.
+- Wi-Fi and Ethernet: the standard Linux firmware bundle and NetworkManager, with chipset-specific notes where recognizable.
 
-Arch Linux moved its main NVIDIA driver packages to open kernel modules in the 590 driver series. Its announcement specifically includes Turing GPUs and the GTX 1650 family. Do not select this driver for older Pascal, Maxwell, or Kepler GPUs.
+The assistant asks before installing packages and does not remove existing drivers or change boot settings. It intentionally avoids guessing at older NVIDIA, Broadcom, or unknown vendor-specific drivers. Those devices may need a different package or a kernel-specific setup. A network connection is required to download packages.
+
+Driver detection is a starting point, not a guarantee that every device works. Review the detected hardware report and verify support for your exact chipset before installing optional or legacy drivers.
 
 ## Hardware support status
 
-The GF63 11SC is the initial target, not a certified device yet. The repository does not claim successful suspend/resume, battery-life, fan-control, HDMI, webcam, Wi-Fi, Bluetooth, audio, or hybrid-graphics testing until those tests have been performed on the physical laptop.
-
-## References
-
-- [MSI GF63 Thin 11SC-693 specification sheet](https://storage-asset.msi.com/specSheet/us/nb/GF63%20Thin%2011SC-693.pdf)
-- [Arch Linux NVIDIA 590 driver transition notice](https://archlinux.org/news/nvidia-590-driver-drops-pascal-support-main-packages-switch-to-open-kernel-modules/)
-- [Arch Linux archinstall package](https://archlinux.org/packages/extra/any/archinstall/)
+OpenComp is in early development. The project does not yet claim comprehensive suspend/resume, battery-life, fan-control, HDMI, webcam, Wi-Fi, Bluetooth, audio, hybrid-graphics, or peripheral certification across all computers. Please test the live environment before installing and report hardware issues with the output of `lspci -nnk` and `lsusb`.
 
 See [INSTALLING.md](INSTALLING.md) before installing. The installer does not choose or erase a disk automatically.

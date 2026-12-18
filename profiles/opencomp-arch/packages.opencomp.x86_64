@@ -2,6 +2,7 @@
 base
 linux
 linux-firmware
+sof-firmware
 amd-ucode
 intel-ucode
 arch-install-scripts
@@ -23,6 +24,7 @@ qt6-svg
 kdialog
 xdg-utils
 pciutils
+usbutils
 parted
 btrfs-progs
 dosfstools

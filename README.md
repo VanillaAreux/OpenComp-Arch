@@ -22,7 +22,7 @@ OpenComp is intended for 64-bit Intel and AMD desktop and laptop computers.
 | Display | 1280 × 720 | 1920 × 1080 |
 | Network | Internet connection for installation | Wi-Fi or Ethernet |
 
-Four gigabytes is a minimum, not a comfortable multitasking target. Integrated graphics are sufficient for the desktop; a dedicated GPU is not required. Graphics and wireless support depend on Linux driver availability for the hardware in the computer. See [docs/HARDWARE.md](docs/HARDWARE.md) for current support notes and known limitations.
+Four gigabytes is a minimum, not a comfortable multitasking target. Integrated graphics are sufficient for the desktop; a dedicated GPU is not required. Graphics and wireless support depend on Linux driver availability for the hardware in the computer. OpenComp includes a Driver Assistant that detects common hardware and offers conservative driver and firmware recommendations. See [docs/HARDWARE.md](docs/HARDWARE.md) for details and limitations.
 
 ## Install OpenComp
 
@@ -38,7 +38,7 @@ cd OpenComp-Arch
 sudo ./scripts/install-system.sh
 ~~~
 
-This installs the OpenComp Ember identity, OCM, and common desktop and laptop support services. Hardware-specific driver support is still evolving, so review the hardware guide before installing on systems with unusual graphics or wireless configurations. See [docs/INSTALLING.md](docs/INSTALLING.md).
+This installs the OpenComp Ember identity, OCM, and common desktop and laptop support services. OpenComp Driver Assistant is available from the welcome screen and application launcher to identify hardware and review driver recommendations. See [docs/INSTALLING.md](docs/INSTALLING.md).
 
 ## Project goals
 
