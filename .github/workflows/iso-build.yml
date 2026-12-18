@@ -1,0 +1,39 @@
+name: Build OpenComp development ISO
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["opencomp-arch-*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build-iso:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Build in a privileged Arch Linux container
+        run: |
+          docker run --privileged --rm \
+            -v "$GITHUB_WORKSPACE:/src" \
+            -w /src \
+            archlinux:latest \
+            bash -euo pipefail -c '
+              pacman -Syu --noconfirm --needed archiso git rust gcc
+              ./scripts/check-profile.sh
+              ./scripts/build-iso.sh
+              sha256sum out/*.iso > out/SHA256SUMS
+            '
+      - name: Upload development ISO and checksums
+        uses: actions/upload-artifact@v4
+        with:
+          name: opencomp-arch-development-iso
+          path: |
+            out/*.iso
+            out/*.iso.md5
+            out/*.iso.sha256
+            out/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14

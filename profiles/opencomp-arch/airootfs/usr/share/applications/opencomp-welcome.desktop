@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome to OpenComp
+Comment=Learn about the OpenComp development desktop
+Exec=opencomp-welcome
+Icon=opencomp
+Terminal=false
+Categories=System;

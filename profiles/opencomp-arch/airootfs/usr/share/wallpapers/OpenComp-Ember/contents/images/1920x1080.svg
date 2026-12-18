@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#10141b"/><stop offset=".55" stop-color="#1a202b"/><stop offset="1" stop-color="#11151d"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#ff7828" stop-opacity=".35"/><stop offset="1" stop-color="#ff7828" stop-opacity="0"/></radialGradient>
+<linearGradient id="ember" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#d84b19"/><stop offset="1" stop-color="#ff9a52"/></linearGradient>
+<pattern id="grid" width="72" height="72" patternUnits="userSpaceOnUse"><path d="M72 0H0V72" fill="none" stroke="#fff" stroke-opacity=".045"/></pattern>
+</defs>
+<rect width="1920" height="1080" fill="url(#bg)"/><rect width="1920" height="1080" fill="url(#grid)"/>
+<ellipse cx="1450" cy="470" rx="760" ry="650" fill="url(#glow)"/>
+<g fill="none" stroke="#ff8a45" stroke-opacity=".12"><path d="M840 1080 1920 0M1020 1080 1920 180M1200 1080 1920 360M1380 1080 1920 540" stroke-width="2"/><path d="M960 0c180 160 180 330 0 490s-180 330 0 490M1180 0c180 160 180 330 0 490s-180 330 0 490M1400 0c180 160 180 330 0 490s-180 330 0 490" stroke-width="1.5"/></g>
+<g transform="translate(1270 250)" opacity=".95"><circle cx="190" cy="190" r="154" fill="none" stroke="url(#ember)" stroke-width="42" stroke-dasharray="805 170" stroke-linecap="round" transform="rotate(-42 190 190)"/><rect x="302" y="24" width="116" height="62" rx="17" fill="#ff9a52" transform="rotate(38 360 55)"/><rect x="338" y="111" width="82" height="52" rx="14" fill="#ff7828" transform="rotate(38 379 137)"/><rect x="363" y="193" width="52" height="42" rx="11" fill="#d84b19" transform="rotate(38 389 214)"/></g>
+<g transform="translate(124 730)"><rect x="0" y="0" width="8" height="150" rx="4" fill="url(#ember)"/><text x="42" y="72" font-family="Inter, Noto Sans, sans-serif" font-size="76" font-weight="700" letter-spacing="-2" fill="#f4f5f7">OpenComp</text><text x="46" y="128" font-family="Inter, Noto Sans, sans-serif" font-size="25" font-weight="500" letter-spacing="8" fill="#ff9a52">OPEN. MODULAR. YOURS.</text></g>
+<text x="1785" y="1020" text-anchor="end" font-family="Noto Sans, sans-serif" font-size="16" letter-spacing="3" fill="#87909d">OPENCOMP ARCH • DEVELOPMENT EDITION</text>
+</svg>

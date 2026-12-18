@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=OpenComp Module Manager
+GenericName=Desktop Customization Manager
+Comment=Create, inspect, and apply reversible OpenComp desktop modules
+Exec=opencomp-ocm-manager
+Icon=opencomp
+Terminal=false
+Categories=Settings;DesktopSettings;

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="180" viewBox="0 0 820 180">
+<defs><linearGradient id="ember" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#d94d1c"/><stop offset="1" stop-color="#ff9a52"/></linearGradient></defs>
+<rect width="820" height="180" rx="24" fill="#151a22"/>
+<g transform="translate(12 10)">
+<circle cx="78" cy="80" r="58" fill="none" stroke="url(#ember)" stroke-width="18" stroke-dasharray="304 62" stroke-linecap="round" transform="rotate(-42 78 80)"/>
+<rect x="119" y="11" width="42" height="24" rx="7" fill="#ff9a52" transform="rotate(38 140 23)"/>
+<rect x="132" y="42" width="31" height="20" rx="6" fill="#ff7828" transform="rotate(38 147 52)"/>
+<rect x="141" y="70" width="21" height="16" rx="5" fill="#d94d1c" transform="rotate(38 151 78)"/>
+</g>
+<text x="205" y="114" font-family="Inter, Noto Sans, sans-serif" font-size="82" font-weight="700" letter-spacing="-3" fill="#f4f5f7">OpenComp</text>
+<text x="212" y="155" font-family="Inter, Noto Sans, sans-serif" font-size="20" font-weight="600" letter-spacing="6" fill="#ff9a52">OPEN. MODULAR. YOURS.</text>
+</svg>

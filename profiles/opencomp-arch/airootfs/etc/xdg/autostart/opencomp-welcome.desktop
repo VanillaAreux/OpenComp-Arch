@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome to OpenComp
+Comment=Get started with the OpenComp development desktop
+Exec=opencomp-welcome --once
+Icon=opencomp
+Terminal=false
+X-KDE-autostart-after=panel
+OnlyShowIn=KDE;

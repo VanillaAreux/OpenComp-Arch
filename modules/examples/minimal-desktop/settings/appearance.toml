@@ -1,4 +1,3 @@
 [appearance]
-color_scheme = "BreezeLight"
-icon_theme = "breeze"
-font_family = "Noto Sans"
+color_scheme = "OpenComp-Ember"
+icon_theme = "breeze-dark"

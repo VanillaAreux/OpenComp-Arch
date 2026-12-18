@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+TITLE="Welcome to OpenComp"
+command -v kdialog >/dev/null 2>&1 || exit 0
+if [[ "$#" -gt 0 && "$1" == "--once" && -e "$HOME/.config/opencomp/welcome-dismissed" ]]; then
+  exit 0
+fi
+mkdir -p "$HOME/.config/opencomp"
+action="$(kdialog --title "$TITLE" --menu "OpenComp Arch is an early development edition built on Arch Linux and KDE Plasma.\n\nOpen. Modular. Yours." \
+  start "Explore OpenComp and its tools" \
+  ocm "OpenComp Module Manager" \
+  docs "Open project documentation" \
+  about "About this development edition" \
+  dismiss "Dismiss this welcome screen" 2>/dev/null)" || exit 0
+case "$action" in
+  start)
+    kdialog --title "$TITLE" --msgbox "Your OpenComp desktop is ready to explore.\n\nUse the application launcher for Firefox, Dolphin, Konsole, and other desktop tools. OCM manages reversible personal appearance profiles. Software is still managed by pacman in this Arch-based development edition."
+    ;;
+  ocm) opencomp-ocm-manager ;;
+  docs) xdg-open "https://github.com/VanillaAreux/OpenComp-Arch" >/dev/null 2>&1 & ;;
+  about)
+    kdialog --title "$TITLE" --msgbox "OpenComp Arch (Development)\n\nArchitecture: x86_64\nDesktop: KDE Plasma on Wayland\nFoundation: Arch Linux\nPackage manager: pacman\nCustomization: OpenComp Module Manager (OCM)\n\nThis is a live development image, not an installer or production release."
+    ;;
+  dismiss) : > "$HOME/.config/opencomp/welcome-dismissed" ;;
+esac

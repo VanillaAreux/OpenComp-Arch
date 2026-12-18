@@ -1,17 +1,17 @@
 # OpenComp Module format (OCM)
 
-**Status:** draft, format version 1.
+**Status:** format version 1 draft with a working Rust archive validator and limited KDE appearance apply adapter.
 
 An OCM module is a user-friendly, declarative customization bundle. It can describe approved KDE Plasma settings and assets. It is not a software package, shell script, Linux kernel module, or privileged installer.
 
 ## Bundle layout
 
-The intended distributable format is a ZIP archive with the .ocm extension. Its extracted layout is:
+The distributable format is a ZIP archive with the .ocm extension:
 
 ~~~text
-minimal-desktop.ocm/
+minimal-desktop.ocm
 ├── module.toml
-├── preview.png
+├── preview.png            (optional, maximum 4 MiB)
 └── settings/
     ├── appearance.toml
     ├── panels.toml
@@ -19,7 +19,7 @@ minimal-desktop.ocm/
     └── applications.toml
 ~~~
 
-The current CLI accepts an extracted module directory. ZIP archive reading and applying settings are not implemented yet.
+The importer currently accepts a maximum of 64 entries and 16 MiB expanded size. It rejects duplicate paths, absolute paths, traversal, backslashes, symlinks, executable entries, directory entries, and unknown file types. It extracts only into a temporary directory.
 
 ## Manifest
 
@@ -47,33 +47,44 @@ automatic_rollback = true
 
 [settings]
 appearance = "settings/appearance.toml"
-shortcuts = "settings/shortcuts.toml"
 ~~~
 
-## Required safety model
+## Current appearance schema
 
-- Modules apply to the current user by default.
-- Normal modules cannot execute code or shell commands.
-- Normal modules cannot access the network or write system files.
-- Every setting key and value must be checked against a versioned schema before application.
-- Paths must remain inside the module bundle.
-- A backup must be created before applying changes.
-- Every change must be recorded with its previous and new value.
-- Failure during application must trigger rollback.
-- Uninstall must not blindly overwrite a manual edit made after application.
-- Conflicts with already-applied modules must be shown before changes are made.
-- Any future system-wide or software-install request must use a separate, explicit permission flow. It is not part of format version 1.
+~~~toml
+[appearance]
+color_scheme = "OpenComp-Ember"
+icon_theme = "breeze-dark"
+~~~
 
-## Manifest rules in version 1
+Only the two documented keys are accepted by the first apply adapter. Values are limited to 96 ASCII characters drawn from letters, digits, spaces, hyphens, underscores, and periods. No key name, file path, or command can be chosen by a module. The adapter calls KDE configuration tools directly with fixed groups and keys.
 
-- module.format must equal 1.
-- module.id uses lowercase dot-separated segments containing letters, numbers, and hyphens.
-- module.version and compatibility.minimum_opencomp use semantic version syntax.
-- compatibility.desktop must be plasma.
-- permissions.scope must be user. All three permission booleans must be false.
-- backup.required and backup.automatic_rollback must both be true.
-- Settings entries are limited to appearance, panels, shortcuts, and applications.
-- Each settings path must be a relative TOML file below settings/.
-- Files must exist inside the module directory and parse as TOML.
+Other sections (panels, shortcuts, and applications) can be described and structurally validated, but applying them is intentionally rejected until their value schemas and adapters are implemented.
 
-The initial Rust tool validates this structural contract. It does not yet apply settings or prove that every setting value is semantically supported by a particular Plasma release. The apply engine must add strict per-key schemas before it is implemented.
+## Transaction and rollback model
+
+- OCM uses the current user's ~/.config/kdeglobals; it does not write system configuration.
+- A complete before/after transaction journal is saved under ~/.local/share/ocm/transactions/ before the first setting is changed.
+- If a write fails, OCM attempts to reverse changes already made.
+- Rollback restores a prior value only when the current value still equals the value OCM applied.
+- If the user or another application changed a setting after OCM applied it, OCM leaves it alone and reports a conflict.
+- Transactions can be reviewed with ocm history and reverted with ocm rollback TRANSACTION_ID.
+
+## Commands
+
+~~~bash
+ocm validate theme.ocm
+ocm inspect theme.ocm
+ocm pack ./theme-folder theme.ocm
+ocm apply theme.ocm
+ocm history
+ocm rollback TRANSACTION_ID
+~~~
+
+## Safety requirements
+
+- Modules are declarative. No shell, Python, JavaScript, or other arbitrary executable payloads.
+- Settings are applied only through an allowlisted schema with validated types and values.
+- Modules are user-scoped by default. System-wide changes are out of scope for format version 1.
+- Applying a module never silently installs packages or downloads executable content.
+- Future sharing must support publisher identity, signatures, compatibility metadata, and revocation.

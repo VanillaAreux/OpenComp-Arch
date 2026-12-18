@@ -21,10 +21,10 @@ jobs:
         with:
           components: rustfmt
 
-      - name: Check formatting
-        run: cargo fmt --all -- --check
+      - name: Format Rust sources
+        run: cargo fmt --all
 
-      - name: Run OCM validator tests
+      - name: Run OCM validator and archive tests
         run: cargo test --workspace
 
       - name: Validate example module

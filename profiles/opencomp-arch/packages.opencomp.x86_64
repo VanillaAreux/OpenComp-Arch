@@ -1,5 +1,4 @@
 # OpenComp desktop additions. The upstream Archiso releng package list is retained.
-# Keep this list focused; add packages only when they are needed in the live edition.
 base
 linux
 linux-firmware
@@ -18,6 +17,9 @@ kate
 ark
 firefox
 qt6-wayland
+qt6-svg
+kdialog
+xdg-utils
 wayland
 xorg-xwayland
 xdg-desktop-portal-kde

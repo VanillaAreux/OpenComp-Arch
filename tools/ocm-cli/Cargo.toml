@@ -1,11 +1,14 @@
 [package]
 name = "ocm"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
-description = "OpenComp Module Manager manifest validator"
+description = "OpenComp Module Manager"
 license = "GPL-3.0-or-later"
 
 [dependencies]
 serde = { version = "1", features = ["derive"] }
+serde_json = "1"
 toml = "0.8"
 semver = "1"
+tempfile = "3"
+zip = { version = "0.6", default-features = false, features = ["deflate"] }

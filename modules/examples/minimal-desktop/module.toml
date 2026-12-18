@@ -1,9 +1,9 @@
 [module]
 format = 1
-id = "community.minimal-desktop"
-name = "Minimal Desktop"
+id = "opencomp.minimal-desktop"
+name = "OpenComp Ember"
 version = "1.0.0"
-description = "A restrained KDE Plasma desktop configuration."
+description = "The default OpenComp dark desktop palette and icon theme."
 
 [compatibility]
 desktop = "plasma"
@@ -21,4 +21,3 @@ automatic_rollback = true
 
 [settings]
 appearance = "settings/appearance.toml"
-shortcuts = "settings/shortcuts.toml"

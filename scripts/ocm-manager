@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+TITLE="OpenComp Module Manager"
+if ! command -v kdialog >/dev/null 2>&1; then
+  echo "OCM Manager requires KDialog." >&2
+  exit 1
+fi
+if ! command -v ocm >/dev/null 2>&1; then
+  kdialog --title "$TITLE" --error "The OCM engine is not installed."
+  exit 1
+fi
+show_output() {
+  local heading="$1"
+  local body="$2"
+  kdialog --title "$heading" --textbox <(printf '%s\n' "$body") 640 420
+}
+while true; do
+  action="$(kdialog --title "$TITLE" --menu "Manage safe, reversible desktop customization bundles." \
+    apply "Review and apply an .ocm module" \
+    inspect "Inspect a module without changing anything" \
+    pack "Create an .ocm archive from a module folder" \
+    history "View recent OCM changes" \
+    rollback "Roll back a previous OCM transaction" \
+    about "About OpenComp Module Manager" 2>/dev/null)" || exit 0
+  case "$action" in
+    apply)
+      module="$(kdialog --title "$TITLE" --getopenfilename "$HOME" "*.ocm|OpenComp Modules (*.ocm)" 2>/dev/null)" || continue
+      [[ -n "$module" ]] || continue
+      details="$(ocm inspect "$module" 2>&1)" || { show_output "$TITLE: validation failed" "$details"; continue; }
+      if kdialog --title "$TITLE" --yesno "$details\n\nThe first apply engine changes only KDE color-scheme and icon-theme settings. A backup journal will be created. Continue?"; then
+        result="$(ocm apply "$module" 2>&1)" || { show_output "$TITLE: apply failed" "$result"; continue; }
+        kdialog --title "$TITLE" --msgbox "$result"
+      fi
+      ;;
+    inspect)
+      module="$(kdialog --title "$TITLE" --getopenfilename "$HOME" "*.ocm|OpenComp Modules (*.ocm)" 2>/dev/null)" || continue
+      [[ -n "$module" ]] || continue
+      result="$(ocm inspect "$module" 2>&1)" || true
+      show_output "$TITLE: module details" "$result"
+      ;;
+    pack)
+      folder="$(kdialog --title "$TITLE" --getexistingdirectory "$HOME" 2>/dev/null)" || continue
+      [[ -n "$folder" ]] || continue
+      output="$(kdialog --title "$TITLE" --getsavefilename "$HOME/module.ocm" "*.ocm|OpenComp Modules (*.ocm)" 2>/dev/null)" || continue
+      [[ -n "$output" ]] || continue
+      [[ "$output" == *.ocm ]] || output="$output.ocm"
+      result="$(ocm pack "$folder" "$output" 2>&1)" || { show_output "$TITLE: archive failed" "$result"; continue; }
+      kdialog --title "$TITLE" --msgbox "$result"
+      ;;
+    history)
+      result="$(ocm history 2>&1)" || true
+      show_output "$TITLE: recent changes" "$result"
+      ;;
+    rollback)
+      history="$(ocm history 2>/dev/null || true)"
+      show_output "$TITLE: recent transactions" "$history"
+      selected="$(kdialog --title "$TITLE" --inputbox "Enter the transaction ID from the list above:" 2>/dev/null)" || continue
+      [[ -n "$selected" ]] || continue
+      if kdialog --title "$TITLE" --yesno "Roll back transaction $selected? Settings changed since application will be left untouched."; then
+        result="$(ocm rollback "$selected" 2>&1)" || { show_output "$TITLE: rollback report" "$result"; continue; }
+        kdialog --title "$TITLE" --msgbox "$result"
+      fi
+      ;;
+    about)
+      kdialog --title "$TITLE" --msgbox "OpenComp Module Manager\n\nOpen. Modular. Yours.\n\nOCM manages user-level desktop preferences. It is separate from software installation and does not execute module scripts."
+      ;;
+  esac
+done
