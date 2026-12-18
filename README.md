@@ -77,4 +77,4 @@ The ISO is written to out/. See [docs/BUILDING.md](docs/BUILDING.md). The GitHub
 
 ## License
 
-Original OpenComp code is licensed under **GNU GPL version 3 or (at your option) any later version**. Third-party components retain their own licenses.
+Original OpenComp code is licensed under **GNU GPL version 3**. Third-party components retain their own licenses.
