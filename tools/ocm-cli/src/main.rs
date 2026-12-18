@@ -78,8 +78,8 @@ fn validate_module(root: &Path) -> Result<Manifest, String> {
         return Err("module.toml must be a regular file inside the module directory".into());
     }
 
-    let source = fs::read_to_string(&manifest_path)
-        .map_err(|e| format!("cannot read module.toml: {e}"))?;
+    let source =
+        fs::read_to_string(&manifest_path).map_err(|e| format!("cannot read module.toml: {e}"))?;
     let manifest: Manifest =
         toml::from_str(&source).map_err(|e| format!("invalid module.toml: {e}"))?;
 
@@ -97,8 +97,9 @@ fn validate_module(root: &Path) -> Result<Manifest, String> {
     }
     semver::Version::parse(&manifest.module.version)
         .map_err(|e| format!("module.version is not valid semantic version syntax: {e}"))?;
-    semver::Version::parse(&manifest.compatibility.minimum_opencomp)
-        .map_err(|e| format!("compatibility.minimum_opencomp is not valid semantic version syntax: {e}"))?;
+    semver::Version::parse(&manifest.compatibility.minimum_opencomp).map_err(|e| {
+        format!("compatibility.minimum_opencomp is not valid semantic version syntax: {e}")
+    })?;
 
     if manifest.compatibility.desktop != "plasma" {
         return Err("format 1 currently supports compatibility.desktop = \"plasma\" only".into());
@@ -108,7 +109,10 @@ fn validate_module(root: &Path) -> Result<Manifest, String> {
         || manifest.permissions.system_files
         || manifest.permissions.execute_code
     {
-        return Err("format 1 requires user scope and forbids network, system files, and code execution".into());
+        return Err(
+            "format 1 requires user scope and forbids network, system files, and code execution"
+                .into(),
+        );
     }
     if !manifest.backup.required || !manifest.backup.automatic_rollback {
         return Err("format 1 requires backups and automatic rollback".into());
@@ -118,15 +122,21 @@ fn validate_module(root: &Path) -> Result<Manifest, String> {
     }
 
     for (section, relative) in &manifest.settings {
-        if !matches!(section.as_str(), "appearance" | "panels" | "shortcuts" | "applications") {
+        if !matches!(
+            section.as_str(),
+            "appearance" | "panels" | "shortcuts" | "applications"
+        ) {
             return Err(format!("unsupported settings section: {section}"));
         }
 
         let relative_path = Path::new(relative);
         let first_component = relative_path.components().next();
         if relative_path.is_absolute()
-            || relative_path.components().any(|part| !matches!(part, Component::Normal(_)))
-            || first_component.map(|part| part.as_os_str()) != Some(std::ffi::OsStr::new("settings"))
+            || relative_path
+                .components()
+                .any(|part| !matches!(part, Component::Normal(_)))
+            || first_component.map(|part| part.as_os_str())
+                != Some(std::ffi::OsStr::new("settings"))
             || relative_path.extension().and_then(|ext| ext.to_str()) != Some("toml")
         {
             return Err(format!(
@@ -139,7 +149,9 @@ fn validate_module(root: &Path) -> Result<Manifest, String> {
             .canonicalize()
             .map_err(|e| format!("settings.{section} file is missing or unreadable: {e}"))?;
         if !canonical.starts_with(&root) || !canonical.is_file() {
-            return Err(format!("settings.{section} resolves outside the module directory"));
+            return Err(format!(
+                "settings.{section} resolves outside the module directory"
+            ));
         }
 
         let settings_source = fs::read_to_string(&canonical)
@@ -293,10 +305,8 @@ appearance = "{settings_path}"
     #[test]
     fn rejects_unknown_settings_section() {
         let root = temp_module();
-        let manifest = sample_manifest("settings/appearance.toml", false).replace(
-            "appearance =",
-            "unknown =",
-        );
+        let manifest =
+            sample_manifest("settings/appearance.toml", false).replace("appearance =", "unknown =");
         fs::write(root.join("module.toml"), manifest).unwrap();
         assert!(validate_module(&root).is_err());
         fs::remove_dir_all(root).unwrap();
