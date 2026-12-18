@@ -4,14 +4,13 @@ ROOT_DIR="$(cd -- "$(dirname -- "$0")/.." && pwd)"
 PROFILE="$ROOT_DIR/profiles/opencomp-arch/airootfs"
 if [[ "$EUID" -ne 0 ]]; then echo "Run this script with sudo: sudo ./scripts/install-system.sh" >&2; exit 1; fi
 if [[ ! -f /etc/arch-release || -d /run/archiso ]]; then echo "Run this script inside the installed Arch-based system, not from the live USB." >&2; exit 1; fi
-if [[ ! -f "$PROFILE/usr/lib/os-release" || ! -f "$PROFILE/usr/share/color-schemes/OpenComp-Ember.colors" ]]; then echo "OpenComp profile assets are missing. Run the script from the repository root." >&2; exit 1; fi
+if [[ ! -f "$PROFILE/usr/share/color-schemes/OpenComp-Ember.colors" ]]; then echo "OpenComp profile assets are missing. Run the script from the repository root." >&2; exit 1; fi
 
 echo "Updating the installed base system and installing OpenComp desktop components..."
 pacman -Syu --needed --noconfirm base-devel bluez bluez-utils cargo dolphin firefox git intel-ucode iwd kdialog kate konsole ark sudo linux-firmware mesa networkmanager noto-fonts pipewire pipewire-alsa pipewire-pulse power-profiles-daemon qt6-svg qt6-wayland rust sddm zram-generator thermald ttf-dejavu vulkan-intel vulkan-radeon wayland wireplumber xdg-desktop-portal-kde xdg-utils xorg-xwayland pciutils sof-firmware
 
 echo "Applying OpenComp operating-system identity..."
-install -D -m 0644 "$PROFILE/usr/lib/os-release" /usr/lib/os-release
-cat > /etc/os-release <<'OSRELEASE'
+cat > /usr/lib/os-release <<'OSRELEASE'
 NAME="OpenComp Arch"
 PRETTY_NAME="OpenComp Arch (Development)"
 ID=opencomp
