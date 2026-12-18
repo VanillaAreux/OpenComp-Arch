@@ -1,0 +1,24 @@
+[module]
+format = 1
+id = "community.minimal-desktop"
+name = "Minimal Desktop"
+version = "1.0.0"
+description = "A restrained KDE Plasma desktop configuration."
+
+[compatibility]
+desktop = "plasma"
+minimum_opencomp = "0.1.0"
+
+[permissions]
+scope = "user"
+network = false
+system_files = false
+execute_code = false
+
+[backup]
+required = true
+automatic_rollback = true
+
+[settings]
+appearance = "settings/appearance.toml"
+shortcuts = "settings/shortcuts.toml"

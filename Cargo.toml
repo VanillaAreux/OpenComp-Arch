@@ -1,0 +1,3 @@
+[workspace]
+members = ["tools/ocm-cli"]
+resolver = "2"

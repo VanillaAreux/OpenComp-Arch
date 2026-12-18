@@ -1,0 +1,33 @@
+# OpenComp desktop additions. The upstream Archiso releng package list is retained.
+# Keep this list focused; add packages only when they are needed in the live edition.
+base
+linux
+linux-firmware
+amd-ucode
+intel-ucode
+arch-install-scripts
+sudo
+networkmanager
+plasma-desktop
+plasma-workspace
+plasma-nm
+sddm
+dolphin
+konsole
+kate
+ark
+firefox
+qt6-wayland
+wayland
+xorg-xwayland
+xdg-desktop-portal-kde
+pipewire
+pipewire-alsa
+pipewire-pulse
+wireplumber
+mesa
+vulkan-intel
+vulkan-radeon
+noto-fonts
+ttf-dejavu
+git

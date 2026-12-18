@@ -1,0 +1,7 @@
+/.build/
+/out/
+**/target/
+*.iso
+*.img
+*.qcow2
+.DS_Store
