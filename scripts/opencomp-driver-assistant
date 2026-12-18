@@ -31,6 +31,6 @@ printf -v LIST '%s ' "${PKGS[@]}"
 if command -v kdialog >/dev/null 2>&1; then
   kdialog --title "$APP" --yes-label "Install recommended" --no-label "Not now" --yesno "Recommended packages:\n\n$LIST\n\nThis refreshes firmware and installs common open graphics drivers. No existing driver is removed and no boot setting is changed. Continue?" || exit 0
 fi
-pacman -Sy --needed --noconfirm "${PKGS[@]}" || { kdialog --sorry "Could not install packages. Check internet access and package mirrors."; exit 1; }
+pacman -Syu --needed --noconfirm "${PKGS[@]}" || { kdialog --sorry "Could not install packages. Check internet access and package mirrors."; exit 1; }
 systemctl enable --now NetworkManager.service >/dev/null 2>&1 || true
 kdialog --title "$APP" --msgbox "Hardware support packages are installed. Restart if a graphics driver was added. Some devices need a vendor-specific or legacy driver that this assistant deliberately will not guess." 2>/dev/null || echo "Hardware support packages installed."
