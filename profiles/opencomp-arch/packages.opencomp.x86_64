@@ -1,12 +1,14 @@
-# OpenComp desktop additions. The upstream Archiso releng package list is retained.
+# OpenComp live desktop and installer tools. Archiso releng packages are retained.
 base
 linux
 linux-firmware
 amd-ucode
 intel-ucode
 arch-install-scripts
+archinstall
 sudo
 networkmanager
+iwd
 plasma-desktop
 plasma-workspace
 plasma-nm
@@ -20,6 +22,12 @@ qt6-wayland
 qt6-svg
 kdialog
 xdg-utils
+pciutils
+parted
+btrfs-progs
+dosfstools
+ntfs-3g
+zram-generator
 wayland
 xorg-xwayland
 xdg-desktop-portal-kde
@@ -33,3 +41,4 @@ vulkan-radeon
 noto-fonts
 ttf-dejavu
 git
+curl

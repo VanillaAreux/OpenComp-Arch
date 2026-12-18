@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Install OpenComp
+GenericName=Operating System Installer
+Comment=Install OpenComp Arch using the guided installer
+Exec=opencomp-installer
+Icon=opencomp
+Terminal=false
+Categories=System;

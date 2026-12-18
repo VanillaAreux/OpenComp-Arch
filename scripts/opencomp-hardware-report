@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+ram_kib="$(awk '/MemTotal:/ {print $2}' /proc/meminfo)"
+ram_gib="$(awk -v k="$ram_kib" 'BEGIN {printf "%.1f", k / 1048576}')"
+architecture="$(uname -m)"
+logical_cpus="$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo unknown)"
+physical_cores="$(lscpu -p=CORE,SOCKET 2>/dev/null | awk -F, '!/^#/ && NF >= 2 {seen[$1 ":" $2]=1} END {print length(seen)}')"
+physical_cores="${physical_cores:-unknown}"
+cpu_model="$(awk -F: '/model name/ {sub(/^[ \t]+/, "", $2); print $2; exit}' /proc/cpuinfo)"
+gpu_list=""
+wifi_list=""
+if command -v lspci >/dev/null 2>&1; then
+    gpu_list="$(lspci | grep -Ei 'VGA compatible controller|3D controller|Display controller' || true)"
+    wifi_list="$(lspci | grep -Ei 'Network controller|Wireless' || true)"
+fi
+printf 'OpenComp hardware report\n'
+printf '%-18s %s\n' "Architecture:" "$architecture"
+printf '%-18s %s GiB\n' "Memory:" "$ram_gib"
+printf '%-18s %s\n' "Physical cores:" "$physical_cores"
+printf '%-18s %s\n' "Logical CPUs:" "$logical_cpus"
+printf '%-18s %s\n' "Processor:" "\${cpu_model:-Not detected}"
+printf '\nGraphics:\n%s\n' "\${gpu_list:-No PCI graphics device detected}"
+printf '\nNetwork:\n%s\n' "\${wifi_list:-No PCI Wi-Fi device detected}"
+if printf '%s' "$gpu_list" | grep -Eqi 'GTX 1650|TU117'; then
+    printf '\nOpenComp recommendation: NVIDIA open kernel modules (Turing+), package nvidia-open.\n'
+elif printf '%s' "$gpu_list" | grep -Eqi 'NVIDIA'; then
+    printf '\nOpenComp recommendation: identify the NVIDIA GPU generation before choosing a driver.\n'
+fi
+if [[ "$ram_kib" -lt 4194304 ]]; then
+    printf '\nWARNING: below the 4 GiB OpenComp minimum.\n'
+elif [[ "$ram_kib" -lt 8388608 ]]; then
+    printf '\nMemory meets the minimum; 8 GiB or more is recommended for comfortable KDE use.\n'
+else
+    printf '\nMemory meets the recommended baseline.\n'
+fi

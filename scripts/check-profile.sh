@@ -7,19 +7,25 @@ fail() { echo "FAIL: $*" >&2; exit 1; }
 
 for path in "$PROFILE/profiledef.sh" "$PACKAGES" "$ROOT_DIR/scripts/build-iso.sh" \
     "$ROOT_DIR/scripts/ocm-manager" "$ROOT_DIR/scripts/opencomp-welcome" \
+    "$ROOT_DIR/scripts/opencomp-installer" "$ROOT_DIR/scripts/opencomp-hardware-report" \
+    "$ROOT_DIR/scripts/install-system.sh" \
     "$PROFILE/airootfs/etc/hostname" "$PROFILE/airootfs/etc/locale.conf" \
     "$PROFILE/airootfs/etc/xdg/kdeglobals" \
     "$PROFILE/airootfs/usr/share/color-schemes/OpenComp-Ember.colors" \
     "$PROFILE/airootfs/usr/share/wallpapers/OpenComp-Ember/metadata.desktop" \
     "$PROFILE/airootfs/usr/share/wallpapers/OpenComp-Ember/contents/images/1920x1080.svg" \
-    "$PROFILE/airootfs/usr/share/icons/hicolor/scalable/apps/opencomp.svg"; do
+    "$PROFILE/airootfs/usr/share/icons/hicolor/scalable/apps/opencomp.svg" \
+    "$PROFILE/airootfs/usr/share/applications/opencomp-installer.desktop" \
+    "$PROFILE/airootfs/etc/systemd/zram-generator.conf"; do
     [[ -f "$path" ]] || fail "missing required file: $path"
 done
 
-bash -n "$PROFILE/profiledef.sh" || fail "profile syntax check failed"
-bash -n "$ROOT_DIR/scripts/build-iso.sh" || fail "build script syntax check failed"
-bash -n "$ROOT_DIR/scripts/ocm-manager" || fail "OCM manager syntax check failed"
-bash -n "$ROOT_DIR/scripts/opencomp-welcome" || fail "welcome app syntax check failed"
+for script in "$PROFILE/profiledef.sh" "$ROOT_DIR/scripts/build-iso.sh" \
+    "$ROOT_DIR/scripts/check-profile.sh" "$ROOT_DIR/scripts/ocm-manager" \
+    "$ROOT_DIR/scripts/opencomp-welcome" "$ROOT_DIR/scripts/opencomp-installer" \
+    "$ROOT_DIR/scripts/opencomp-hardware-report" "$ROOT_DIR/scripts/install-system.sh"; do
+    bash -n "$script" || fail "shell syntax check failed: $script"
+done
 
 awk '
     /^[[:space:]]*($|#)/ { next }
@@ -29,9 +35,11 @@ awk '
 ' "$PACKAGES" || fail "package list validation failed"
 
 grep -q '^iso_name="opencomp-arch"$' "$PROFILE/profiledef.sh" || fail "unexpected ISO name"
-for package in plasma-workspace sddm networkmanager kdialog qt6-svg xdg-utils; do
+for package in plasma-workspace sddm networkmanager kdialog qt6-svg xdg-utils archinstall pciutils zram-generator; do
     grep -qx "$package" "$PACKAGES" || fail "required package missing: $package"
 done
+grep -q '4194304' "$ROOT_DIR/scripts/opencomp-installer" || fail "4 GiB memory floor missing from installer"
+grep -q 'GTX 1650' "$ROOT_DIR/scripts/opencomp-hardware-report" || fail "GTX 1650 hardware hint missing"
 
 if command -v cargo >/dev/null 2>&1; then
     (cd "$ROOT_DIR" && cargo fmt --all)

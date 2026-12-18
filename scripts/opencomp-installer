@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+TITLE="OpenComp Installer"
+command -v kdialog >/dev/null 2>&1 || { echo "OpenComp Installer requires KDE and kdialog." >&2; exit 1; }
+command -v archinstall >/dev/null 2>&1 || { kdialog --title "$TITLE" --error "The guided Arch installer is missing from this live image."; exit 1; }
+[[ "$(uname -m)" == "x86_64" ]] || { kdialog --title "$TITLE" --error "This image supports x86_64 Intel and AMD PCs only."; exit 1; }
+ram_kib="$(awk '/MemTotal:/ {print $2}' /proc/meminfo)"
+physical_cores="$(lscpu -p=CORE,SOCKET 2>/dev/null | awk -F, '!/^#/ && NF >= 2 {seen[$1 ":" $2]=1} END {print length(seen)}')"
+if [[ -n "$physical_cores" && "$physical_cores" -lt 2 ]]; then
+    kdialog --title "$TITLE" --error "OpenComp requires at least a dual-core processor. This computer reports fewer than two physical CPU cores."
+    exit 1
+fi
+if [[ -z "$ram_kib" || "$ram_kib" -lt 4194304 ]]; then
+    kdialog --title "$TITLE" --error "OpenComp requires at least 4 GiB of RAM. This computer does not meet the minimum."
+    exit 1
+fi
+if ! curl --fail --silent --show-error --location --max-time 10 https://archlinux.org/ >/dev/null 2>&1; then
+    kdialog --title "$TITLE" --sorry "A working internet connection is required to download the operating system. Connect to Wi-Fi or Ethernet using the KDE network icon, then try again."
+    exit 1
+fi
+report="$(opencomp-hardware-report 2>&1)"
+drives="$(lsblk -dpno NAME,SIZE,MODEL,TRAN,TYPE 2>/dev/null | awk '$5 == "disk" {print}' || true)"
+[[ -n "$drives" ]] || drives="No storage devices were detected."
+warning="The installer uses Arch Linux's guided installer. It does not choose a drive or partition for you.
+
+IMPORTANT: selecting the erase-entire-disk option in the installer deletes data on that drive. Back up anything you need. Do not choose the USB installer or a drive containing files you want to keep.
+
+Detected hardware:
+$report
+
+Detected drives:
+$drives
+
+Four gigabytes is the minimum; 8 GiB or more is recommended. Connect the laptop to its charger before installing."
+kdialog --title "$TITLE" --warningyesno "$warning" || exit 0
+command -v konsole >/dev/null 2>&1 || { kdialog --title "$TITLE" --error "Konsole is required to run the guided installer."; exit 1; }
+kdialog --title "$TITLE" --msgbox "The next window is the guided installer. Choose your destination drive and partitioning mode carefully. For an MSI GF63 with a GTX 1650, choose the NVIDIA open kernel module option for Turing or newer GPUs when offered, and select KDE Plasma with SDDM."
+set +e
+if [[ "$EUID" -eq 0 ]]; then
+    konsole --nofork -e archinstall
+    installer_status=$?
+else
+    konsole --nofork -e sudo -E archinstall
+    installer_status=$?
+fi
+set -e
+if [[ "$installer_status" -eq 0 ]]; then
+    kdialog --title "$TITLE" --msgbox "The guided base installation finished. Boot into the newly installed system, connect it to the internet, then complete the OpenComp desktop setup with:
+
+git clone https://github.com/VanillaAreux/OpenComp-Arch.git
+cd OpenComp-Arch
+sudo ./scripts/install-system.sh
+
+That adds OpenComp branding, OCM, laptop support packages, and the appropriate GTX 1650 driver when detected.
+
+Remove the USB drive before booting the installed system."
+else
+    kdialog --title "$TITLE" --sorry "The guided installer exited with status $installer_status. No automatic reboot was started. Review /var/log/archinstall/ before trying again."
+fi

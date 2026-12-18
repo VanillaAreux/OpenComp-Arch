@@ -6,7 +6,7 @@ BUILD_EPOCH="${SOURCE_DATE_EPOCH:-$(date +%s)}"
 iso_name="opencomp-arch"
 iso_label="OPENCOMP_$(date --date="@$BUILD_EPOCH" +%Y%m)"
 iso_publisher="OpenComp Project"
-iso_application="OpenComp Arch Live Environment"
+iso_application="OpenComp Arch Installable Development Environment"
 iso_version="$(date --date="@$BUILD_EPOCH" +%Y.%m.%d)"
 install_dir="arch"
 bootmodes=('bios.syslinux'

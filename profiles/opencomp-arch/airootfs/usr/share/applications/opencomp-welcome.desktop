@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Welcome to OpenComp
-Comment=Learn about the OpenComp development desktop
+Comment=Get started with the OpenComp desktop and installer
 Exec=opencomp-welcome
 Icon=opencomp
 Terminal=false

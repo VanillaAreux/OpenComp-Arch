@@ -20,7 +20,7 @@ cd OpenComp-Arch
 ./scripts/check-profile.sh
 ~~~
 
-This checks shell syntax, package list formatting, required branding and profile files, Rust formatting, unit tests, and an OCM archive round trip. It does not build or boot an ISO.
+This checks shell syntax, package list formatting, installer and branding files, Rust formatting, unit tests, and an OCM archive round trip. It does not build or boot an ISO.
 
 ## Build the live ISO
 
@@ -28,22 +28,24 @@ This checks shell syntax, package list formatting, required branding and profile
 sudo ./scripts/build-iso.sh
 ~~~
 
-The script builds the OCM Rust engine in release mode, copies the installed official Archiso releng profile to a temporary directory, overlays OpenComp defaults and branding, merges the OpenComp package additions, installs the OCM engine and KDE launcher scripts, and invokes mkarchiso.
+The script builds the OCM Rust engine in release mode, copies the installed official Archiso releng profile to a temporary directory, overlays OpenComp defaults and branding, merges the OpenComp package additions (including archinstall), installs OCM and the desktop launchers, and invokes mkarchiso.
 
 The resulting ISO is written to out/. The working directory is .build/work/.
 
 ## Automated ISO build
 
-The GitHub Actions workflow .github/workflows/iso-build.yml can be started manually from the repository's Actions tab. It builds inside an Arch Linux container and uploads the ISO and checksum file as an artifact. This workflow has not been run by this change and its output still needs a real VM boot test.
+The GitHub Actions workflow .github/workflows/iso-build.yml can be started manually or by pushes to main. It builds inside an Arch Linux container and uploads the ISO and checksum file as a short-lived artifact. A CI build is not the same as a successful virtual-machine or hardware boot test.
 
 ## Test before sharing
 
 1. Boot the ISO in a UEFI virtual machine.
-2. Confirm the system reaches the Plasma desktop and the welcome dialog appears.
-3. Check networking, audio, display scaling, keyboard layout, and shutdown/reboot.
-4. Open OCM, pack and inspect the example module, apply it, and test rollback.
-5. Change a theme setting manually after applying a module; confirm rollback reports the conflict and preserves the manual edit.
-6. Test on Intel and AMD hardware where available.
-7. Record Archiso version, build date, checksum, and test environment for every published image.
+2. Confirm the Plasma desktop, welcome screen, hardware report, and installer launcher appear.
+3. Confirm the installer opens Archinstall and shows the expected disk list.
+4. Stop before confirming destructive disk changes in the VM; verify the install workflow only on a disposable virtual disk.
+5. Verify the installed system reaches Plasma after its first reboot.
+6. Run the OpenComp desktop setup script from the cloned repository.
+7. Check networking, audio, display scaling, keyboard layout, and shutdown/reboot.
+8. Test OCM module packing, applying, and rollback.
+9. Test on Intel and AMD hardware where available.
 
-The first milestone is a live desktop only. It does not yet partition disks or install OpenComp to a computer. Do not use it as a daily-driver operating system.
+The OpenComp installer is the upstream Archinstall guided TUI. A separate graphical partitioning installer is a future milestone.

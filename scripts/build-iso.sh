@@ -50,6 +50,9 @@ fi
 install -D -m 0755 "$ROOT_DIR/target/release/ocm" "$TEMP_PROFILE/airootfs/usr/bin/ocm"
 install -D -m 0755 "$ROOT_DIR/scripts/ocm-manager" "$TEMP_PROFILE/airootfs/usr/local/bin/opencomp-ocm-manager"
 install -D -m 0755 "$ROOT_DIR/scripts/opencomp-welcome" "$TEMP_PROFILE/airootfs/usr/local/bin/opencomp-welcome"
+install -D -m 0755 "$ROOT_DIR/scripts/opencomp-installer" "$TEMP_PROFILE/airootfs/usr/local/bin/opencomp-installer"
+install -D -m 0755 "$ROOT_DIR/scripts/opencomp-hardware-report" "$TEMP_PROFILE/airootfs/usr/local/bin/opencomp-hardware-report"
+install -D -m 0644 "$ROOT_DIR/scripts/install-system.sh" "$TEMP_PROFILE/airootfs/usr/share/opencomp/install-system.sh"
 
 echo "Building OpenComp Arch from Archiso profile: $RELENG_PROFILE"
 mkarchiso -v -w "$WORK_DIR" -o "$OUT_DIR" "$TEMP_PROFILE"

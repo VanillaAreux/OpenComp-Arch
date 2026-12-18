@@ -1,8 +1,9 @@
-name: Build OpenComp development ISO
+name: Build OpenComp installable development ISO
 
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     tags: ["opencomp-arch-*"]
 
 permissions:
@@ -14,6 +15,7 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+
       - name: Build in a privileged Arch Linux container
         run: |
           docker run --privileged --rm \
@@ -26,10 +28,11 @@ jobs:
               ./scripts/build-iso.sh
               sha256sum out/*.iso > out/SHA256SUMS
             '
+
       - name: Upload development ISO and checksums
         uses: actions/upload-artifact@v4
         with:
-          name: opencomp-arch-development-iso
+          name: opencomp-arch-installable-development-iso
           path: |
             out/*.iso
             out/*.iso.md5

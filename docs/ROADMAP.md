@@ -4,28 +4,33 @@ A milestone is not complete merely because its files exist; it needs a build, te
 
 ## Foundation
 
-### 0.1 - First live image (in progress)
+### 0.1 - Installable development edition (in progress)
 - [x] Create the project repository and initial architecture.
 - [x] Add an Archiso profile overlay and build script.
 - [x] Define the initial KDE Plasma package selection.
 - [x] Add CI validation for the source, profile, and Rust tools.
 - [x] Add OpenComp identity assets, KDE color scheme, wallpaper, desktop icon, and launchers.
 - [x] Add a first-run welcome screen.
-- [x] Add an automated Arch-container ISO build workflow.
-- [ ] Run the ISO build workflow and inspect its artifact.
-- [ ] Boot-test in a UEFI virtual machine.
-- [ ] Verify the live desktop on Intel and AMD hardware.
+- [x] Add an Archinstall guided installer launcher with RAM, CPU, network, and disk preflight checks.
+- [x] Add the first installed-system branding and laptop-support setup script.
+- [x] Document the 4 GiB minimum and the MSI GF63 11SC target.
+- [ ] Build the new ISO and inspect its artifact.
+- [ ] Boot-test the installer in a UEFI virtual machine.
+- [ ] Complete a full install and first reboot on the MSI GF63 11SC.
+- [ ] Verify Wi-Fi, audio, webcam, suspend/resume, battery, fan control, HDMI, and NVIDIA hybrid graphics.
 
 ### 0.2 - Usable development edition
 - [x] Establish the first branded desktop defaults.
 - [x] Add a first-run welcome screen and system information page.
-- [ ] Record supported hardware and known limitations from real tests.
+- [ ] Add visual first-run configuration for accounts, updates, and power settings.
 - [ ] Establish reproducible build metadata and signed checksums.
 
-### 0.3 - Installation
-- [ ] Choose an installer only after the live desktop boots reliably.
-- [ ] Implement safe installation, bootloader setup, user creation, and recovery.
-- [ ] Test upgrades and fresh installs before calling the image installable.
+### 0.3 - Installation and recovery
+- [x] Use the upstream Archinstall guided flow for disk, account, and bootloader setup.
+- [ ] Add a dedicated graphical installer after the first install path is proven.
+- [ ] Decide and test a supported Windows dual-boot workflow.
+- [ ] Add recovery media and tested restore procedures.
+- [ ] Test fresh installs and upgrades before calling the image production-ready.
 
 ### 0.4 - Distribution infrastructure
 - [ ] Define update channels and snapshot policy.
@@ -59,4 +64,4 @@ A milestone is not complete merely because its files exist; it needs a build, te
 
 ## OCPKG
 
-OCPKG is intentionally not part of the first ISO milestone. First document requirements for package metadata, signatures, dependency resolution, rollback, repository snapshots, and compatibility. Do not replace pacman until a separate package manager can safely maintain a complete system.
+OCPKG is intentionally not part of the first installable milestone. Do not replace pacman until a separate package manager can safely maintain a complete system.
