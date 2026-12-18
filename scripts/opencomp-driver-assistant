@@ -3,7 +3,9 @@ set -Eeuo pipefail
 APP="OpenComp Driver Assistant"
 command -v lspci >/dev/null 2>&1 || { echo "Install pciutils first: sudo pacman -S pciutils"; exit 1; }
 if [[ "$EUID" -ne 0 ]]; then
-  kdialog --yes-label "Continue" --no-label "Cancel" --warningyesno "Administrator permission is needed to install drivers. You will review recommendations first." 2>/dev/null || true
+  if command -v kdialog >/dev/null 2>&1; then
+    kdialog --yes-label "Continue" --no-label "Cancel" --warningyesno "Administrator permission is needed to install drivers. You will review recommendations first." || exit 0
+  fi
   exec sudo -E "$0" "$@"
 fi
 GPU="$(lspci -nnk 2>/dev/null | grep -A3 -Ei 'VGA compatible controller|3D controller|Display controller' || true)"
@@ -16,7 +18,7 @@ NOTES=()
 if grep -Eqi 'Intel Corporation' <<<"$GPU"; then PKGS+=(mesa vulkan-intel intel-media-driver); NOTES+=("Intel graphics: Mesa + Vulkan + media acceleration"); fi
 if grep -Eqi 'AMD/ATI|Advanced Micro Devices' <<<"$GPU"; then PKGS+=(mesa vulkan-radeon libva-mesa-driver); NOTES+=("AMD graphics: Mesa + Vulkan + video acceleration"); fi
 if grep -Eqi 'NVIDIA' <<<"$GPU"; then
-  if grep -Eqi 'GeForce (GTX 16|RTX [2-9])|TU[0-9A-F]{2}|GA[0-9]{2}|AD[0-9]{2}|GB[0-9]{2}' <<<"$GPU"; then
+  if grep -Eqi 'GeForce (GTX 16|RTX [2-9])|TU[0-9A-F]{3}|GA[0-9]{2}|AD[0-9]{2}|GB[0-9]{2}' <<<"$GPU"; then
     PKGS+=(nvidia-open nvidia-prime nvidia-settings); NOTES+=("NVIDIA Turing-or-newer: open kernel-module driver")
   else
     NOTES+=("NVIDIA legacy/unknown generation: no proprietary driver guessed; review hardware guide before changing Nouveau")
