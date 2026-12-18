@@ -1,1 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title"><title id="title">OpenComp symbol</title><defs><linearGradient id="ember" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#d94d1c"/><stop offset=".55" stop-color="#ff7828"/><stop offset="1" stop-color="#ffb36b"/></linearGradient></defs><path d="M256 28a228 228 0 1 0 0 456 228 228 0 0 0 0-456Zm0 62a166 166 0 1 1 0 332 166 166 0 0 1 0-332Z" fill="#151a22" fill-rule="evenodd"/><path d="M328 91a166 166 0 0 1 94 143" fill="none" stroke="url(#ember)" stroke-width="54" stroke-linecap="round"/><path d="M354 55l80 31-47 70-30-30-36 35-42-43 43-42Z" fill="url(#ember)"/><path d="M240 168h55c58 0 96 38 96 88s-38 88-96 88h-55v-54h55c26 0 42-13 42-34s-16-34-42-34h-55Z" fill="url(#ember)"/><path d="M160 168h54v176h-54z" fill="#f4f5f7"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180" role="img" aria-labelledby="title">
+<title id="title">OpenComp symbol</title>
+<defs>
+  <linearGradient id="ember" x1="0" y1="1" x2="1" y2="0">
+    <stop stop-color="#d94d1c"/>
+    <stop offset="1" stop-color="#ff9a52"/>
+  </linearGradient>
+</defs>
+<g transform="translate(12 10)">
+  <circle cx="78" cy="80" r="58" fill="none" stroke="url(#ember)" stroke-width="18" stroke-dasharray="304 62" stroke-linecap="round" transform="rotate(-42 78 80)"/>
+  <rect x="119" y="11" width="42" height="24" rx="7" fill="#ff9a52" transform="rotate(38 140 23)"/>
+  <rect x="132" y="42" width="31" height="20" rx="6" fill="#ff7828" transform="rotate(38 147 52)"/>
+  <rect x="141" y="70" width="21" height="16" rx="5" fill="#d94d1c" transform="rotate(38 151 78)"/>
+</g>
+</svg>
