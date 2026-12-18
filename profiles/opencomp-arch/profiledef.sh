@@ -23,5 +23,11 @@ file_permissions=(
   ["/usr/local/bin/choose-mirror"]="0:0:755"
   ["/usr/local/bin/Installation_guide"]="0:0:755"
   ["/usr/local/bin/livecd-sound"]="0:0:755"
+  ["/usr/local/bin/opencomp-welcome"]="0:0:755"
+  ["/usr/local/bin/opencomp-installer"]="0:0:755"
+  ["/usr/local/bin/opencomp-driver-assistant"]="0:0:755"
+  ["/usr/local/bin/opencomp-hardware-report"]="0:0:755"
+  ["/usr/local/bin/opencomp-ocm-manager"]="0:0:755"
+  ["/usr/bin/ocm"]="0:0:755"
   ["/etc/sudoers.d/10-opencomp-live"]="0:0:440"
 )
