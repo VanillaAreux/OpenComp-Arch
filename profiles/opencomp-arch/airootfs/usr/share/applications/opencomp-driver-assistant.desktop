@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=OpenComp Driver Assistant
+GenericName=Hardware Driver Setup
+Comment=Detect hardware and review recommended drivers
+Exec=opencomp-driver-assistant
+Icon=opencomp
+Terminal=false
+Categories=System;Settings;

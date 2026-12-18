@@ -2,28 +2,18 @@
 set -Eeuo pipefail
 TITLE="Welcome to OpenComp"
 command -v kdialog >/dev/null 2>&1 || exit 0
-if [[ "$#" -gt 0 && "$1" == "--once" && -e "$HOME/.config/opencomp/welcome-dismissed" ]]; then
-  exit 0
-fi
+if [[ "$#" -gt 0 && "$1" == "--once" && -e "$HOME/.config/opencomp/welcome-dismissed" ]]; then exit 0; fi
 mkdir -p "$HOME/.config/opencomp"
-menu=(hardware "View this computer's hardware report" start "Explore OpenComp and its tools" ocm "OpenComp Module Manager" docs "Open project documentation" about "About this edition" dismiss "Dismiss this welcome screen")
-if [[ -d /run/archiso ]]; then
-  menu=(install "Install OpenComp on this computer" "\${menu[@]}")
-fi
-action="$(kdialog --title "$TITLE" --menu "OpenComp Arch is an Arch-based Linux system with KDE Plasma.\n\nOpen. Modular. Yours." "\${menu[@]}" 2>/dev/null)" || exit 0
+menu=(hardware "View this computer's hardware report" drivers "Find and install recommended drivers" start "Explore OpenComp and its tools" ocm "OpenComp Module Manager" docs "Open project documentation" about "About this edition" dismiss "Dismiss this welcome screen")
+if [[ -d /run/archiso ]]; then menu=(install "Install OpenComp on this computer" "${menu[@]}"); fi
+action="$(kdialog --title "$TITLE" --menu "OpenComp Arch is an Arch-based Linux system with KDE Plasma.\n\nOpen. Modular. Yours." "${menu[@]}" 2>/dev/null)" || exit 0
 case "$action" in
-  install) opencomp-installer ;;
-  hardware)
-    report="$(opencomp-hardware-report 2>&1)"
-    kdialog --title "$TITLE: hardware report" --textbox <(printf '%s\n' "$report") 640 420
-    ;;
-  start)
-    kdialog --title "$TITLE" --msgbox "Welcome to OpenComp. The desktop uses KDE Plasma. Install the OpenComp desktop layer after the guided base installation to add OCM, the OpenComp Ember identity, and laptop support."
-    ;;
-  ocm) opencomp-ocm-manager ;;
-  docs) xdg-open "https://github.com/VanillaAreux/OpenComp-Arch" >/dev/null 2>&1 & ;;
-  about)
-    kdialog --title "$TITLE" --msgbox "OpenComp Arch\n\nArchitecture: x86_64\nDesktop: KDE Plasma on Wayland\nFoundation: Arch Linux\nPackage manager: pacman\nInstaller: Archinstall guided installer\nCustomization: OpenComp Module Manager (OCM)\n\nThis is an early development edition. Back up your data before installing."
-    ;;
-  dismiss) : > "$HOME/.config/opencomp/welcome-dismissed" ;;
+ install) opencomp-installer ;;
+ hardware) report="$(opencomp-hardware-report 2>&1)"; kdialog --title "$TITLE: hardware report" --textbox <(printf '%s\n' "$report") 640 420 ;;
+ drivers) opencomp-driver-assistant ;;
+ start) kdialog --title "$TITLE" --msgbox "Welcome to OpenComp. Use Driver Assistant to identify common graphics and network hardware and review recommended packages. Install the OpenComp desktop layer after the guided base installation to add OCM and the OpenComp identity." ;;
+ ocm) opencomp-ocm-manager ;;
+ docs) xdg-open "https://github.com/VanillaAreux/OpenComp-Arch" >/dev/null 2>&1 & ;;
+ about) kdialog --title "$TITLE" --msgbox "OpenComp Arch\n\nArchitecture: x86_64\nDesktop: KDE Plasma on Wayland\nFoundation: Arch Linux\nPackage manager: pacman\nInstaller: Archinstall guided installer\nCustomization: OpenComp Module Manager (OCM)\n\nThis is an early development edition. Back up your data before installing." ;;
+ dismiss) : > "$HOME/.config/opencomp/welcome-dismissed" ;;
 esac

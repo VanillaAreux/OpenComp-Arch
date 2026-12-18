@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+APP="OpenComp Driver Assistant"
+command -v lspci >/dev/null 2>&1 || { echo "Install pciutils first: sudo pacman -S pciutils"; exit 1; }
+if [[ "$EUID" -ne 0 ]]; then
+  kdialog --yes-label "Continue" --no-label "Cancel" --warningyesno "Administrator permission is needed to install drivers. You will review recommendations first." 2>/dev/null || true
+  exec sudo -E "$0" "$@"
+fi
+GPU="$(lspci -nnk 2>/dev/null | grep -A3 -Ei 'VGA compatible controller|3D controller|Display controller' || true)"
+NET="$(lspci -nnk 2>/dev/null | grep -A3 -Ei 'Network controller|Ethernet controller' || true)"
+USB_NET="$(lsusb 2>/dev/null | grep -Ei 'wireless|wi-fi|802\.11|ethernet' || true)"
+CPU="$(awk -F: '/model name/ {sub(/^[ \t]+/,"",$2); print $2; exit}' /proc/cpuinfo 2>/dev/null || true)"
+RAM="$(awk '/MemTotal/ {printf "%.1f GiB", $2/1048576}' /proc/meminfo)"
+PKGS=(linux-firmware sof-firmware networkmanager)
+NOTES=()
+if grep -Eqi 'Intel Corporation' <<<"$GPU"; then PKGS+=(mesa vulkan-intel intel-media-driver); NOTES+=("Intel graphics: Mesa + Vulkan + media acceleration"); fi
+if grep -Eqi 'AMD/ATI|Advanced Micro Devices' <<<"$GPU"; then PKGS+=(mesa vulkan-radeon libva-mesa-driver); NOTES+=("AMD graphics: Mesa + Vulkan + video acceleration"); fi
+if grep -Eqi 'NVIDIA' <<<"$GPU"; then
+  if grep -Eqi 'GeForce (GTX 16|RTX [2-9])|TU[0-9A-F]{2}|GA[0-9]{2}|AD[0-9]{2}|GB[0-9]{2}' <<<"$GPU"; then
+    PKGS+=(nvidia-open nvidia-prime nvidia-settings); NOTES+=("NVIDIA Turing-or-newer: open kernel-module driver")
+  else
+    NOTES+=("NVIDIA legacy/unknown generation: no proprietary driver guessed; review hardware guide before changing Nouveau")
+  fi
+fi
+if grep -Eqi 'Broadcom' <<<"$NET$USB_NET"; then NOTES+=("Broadcom network hardware: exact chipset needed before selecting an optional driver"); fi
+if grep -Eqi 'Realtek' <<<"$NET$USB_NET"; then NOTES+=("Realtek network hardware: checking bundled firmware and kernel support first"); fi
+mapfile -t PKGS < <(printf '%s\n' "${PKGS[@]}" | awk 'NF && !seen[$0]++')
+SUMMARY="Computer: ${CPU:-Unknown CPU}\nMemory: $RAM\n\nGRAPHICS\n${GPU:-No PCI graphics controller found}\n\nNETWORK\n${NET:-No PCI network adapter found}\n${USB_NET}\n\nRECOMMENDATIONS\n${NOTES[*]:-No extra graphics driver recommendation.}"
+if command -v kdialog >/dev/null 2>&1; then kdialog --title "$APP" --msgbox "$SUMMARY"; else printf '%b\n' "$SUMMARY"; fi
+printf -v LIST '%s ' "${PKGS[@]}"
+if command -v kdialog >/dev/null 2>&1; then
+  kdialog --title "$APP" --yes-label "Install recommended" --no-label "Not now" --yesno "Recommended packages:\n\n$LIST\n\nThis refreshes firmware and installs common open graphics drivers. No existing driver is removed and no boot setting is changed. Continue?" || exit 0
+fi
+pacman -Sy --needed --noconfirm "${PKGS[@]}" || { kdialog --sorry "Could not install packages. Check internet access and package mirrors."; exit 1; }
+systemctl enable --now NetworkManager.service >/dev/null 2>&1 || true
+kdialog --title "$APP" --msgbox "Hardware support packages are installed. Restart if a graphics driver was added. Some devices need a vendor-specific or legacy driver that this assistant deliberately will not guess." 2>/dev/null || echo "Hardware support packages installed."

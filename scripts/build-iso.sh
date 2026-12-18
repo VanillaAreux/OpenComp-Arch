@@ -1,59 +1,28 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-
 ROOT_DIR="$(cd -- "$(dirname -- "$0")/.." && pwd)"
 PROJECT_PROFILE="$ROOT_DIR/profiles/opencomp-arch"
 RELENG_PROFILE="/usr/share/archiso/configs/releng"
-if printenv ARCHISO_RELENG_PROFILE >/dev/null 2>&1; then
-    RELENG_PROFILE="$(printenv ARCHISO_RELENG_PROFILE)"
-fi
-WORK_DIR="$ROOT_DIR/.build/work"
-OUT_DIR="$ROOT_DIR/out"
-
-if [[ "$EUID" -ne 0 ]]; then
-    command -v sudo >/dev/null 2>&1 || { echo "Error: root privileges and sudo are required." >&2; exit 1; }
-    exec sudo -E "$0" "$@"
-fi
-
-for command_name in mkarchiso awk cp mktemp install cargo; do
-    command -v "$command_name" >/dev/null 2>&1 || {
-        echo "Error: required command '$command_name' was not found. Install archiso and rust." >&2
-        exit 1
-    }
-done
-[[ -f "$RELENG_PROFILE/profiledef.sh" && -f "$RELENG_PROFILE/packages.x86_64" ]] || {
-    echo "Error: Archiso releng profile not found at $RELENG_PROFILE" >&2
-    exit 1
-}
-[[ -f "$PROJECT_PROFILE/profiledef.sh" && -f "$PROJECT_PROFILE/packages.opencomp.x86_64" ]] || {
-    echo "Error: OpenComp profile is incomplete." >&2
-    exit 1
-}
-
-mkdir -p "$WORK_DIR" "$OUT_DIR"
-TEMP_PROFILE="$(mktemp -d)"
-cleanup() { rm -rf -- "$TEMP_PROFILE"; }
-trap cleanup EXIT
-
-echo "Building OpenComp Rust tools..."
-(cd "$ROOT_DIR" && cargo build --release --workspace)
+if printenv ARCHISO_RELENG_PROFILE >/dev/null 2>&1; then RELENG_PROFILE="$(printenv ARCHISO_RELENG_PROFILE)"; fi
+WORK_DIR="$ROOT_DIR/.build/work"; OUT_DIR="$ROOT_DIR/out"
+if [[ "$EUID" -ne 0 ]]; then command -v sudo >/dev/null 2>&1 || { echo "Error: root privileges and sudo are required." >&2; exit 1; }; exec sudo -E "$0" "$@"; fi
+for command_name in mkarchiso awk cp mktemp install cargo; do command -v "$command_name" >/dev/null 2>&1 || { echo "Error: required command '$command_name' was not found. Install archiso and rust." >&2; exit 1; }; done
+[[ -f "$RELENG_PROFILE/profiledef.sh" && -f "$RELENG_PROFILE/packages.x86_64" ]] || { echo "Error: Archiso releng profile not found at $RELENG_PROFILE" >&2; exit 1; }
+[[ -f "$PROJECT_PROFILE/profiledef.sh" && -f "$PROJECT_PROFILE/packages.opencomp.x86_64" ]] || { echo "Error: OpenComp profile is incomplete." >&2; exit 1; }
+mkdir -p "$WORK_DIR" "$OUT_DIR"; TEMP_PROFILE="$(mktemp -d)"; trap 'rm -rf -- "$TEMP_PROFILE"' EXIT
+echo "Building OpenComp Rust tools..."; (cd "$ROOT_DIR" && cargo build --release --workspace)
 [[ -x "$ROOT_DIR/target/release/ocm" ]] || { echo "Error: OCM engine was not built." >&2; exit 1; }
-
-cp -a "$RELENG_PROFILE/." "$TEMP_PROFILE/"
-install -m 0644 "$PROJECT_PROFILE/profiledef.sh" "$TEMP_PROFILE/profiledef.sh"
-cat "$RELENG_PROFILE/packages.x86_64" "$PROJECT_PROFILE/packages.opencomp.x86_64" |
-    awk 'NF && !/^#/ && !seen[$0]++ { print }' > "$TEMP_PROFILE/packages.x86_64"
-
-if [[ -d "$PROJECT_PROFILE/airootfs" ]]; then
-    cp -a "$PROJECT_PROFILE/airootfs/." "$TEMP_PROFILE/airootfs/"
-fi
+cp -a "$RELENG_PROFILE/." "$TEMP_PROFILE/"; install -m 0644 "$PROJECT_PROFILE/profiledef.sh" "$TEMP_PROFILE/profiledef.sh"
+cat "$RELENG_PROFILE/packages.x86_64" "$PROJECT_PROFILE/packages.opencomp.x86_64" | awk 'NF && !/^#/ && !seen[$0]++ { print }' > "$TEMP_PROFILE/packages.x86_64"
+cp -a "$PROJECT_PROFILE/airootfs/." "$TEMP_PROFILE/airootfs/"
 install -D -m 0755 "$ROOT_DIR/target/release/ocm" "$TEMP_PROFILE/airootfs/usr/bin/ocm"
 install -D -m 0755 "$ROOT_DIR/scripts/ocm-manager" "$TEMP_PROFILE/airootfs/usr/local/bin/opencomp-ocm-manager"
 install -D -m 0755 "$ROOT_DIR/scripts/opencomp-welcome" "$TEMP_PROFILE/airootfs/usr/local/bin/opencomp-welcome"
 install -D -m 0755 "$ROOT_DIR/scripts/opencomp-installer" "$TEMP_PROFILE/airootfs/usr/local/bin/opencomp-installer"
 install -D -m 0755 "$ROOT_DIR/scripts/opencomp-hardware-report" "$TEMP_PROFILE/airootfs/usr/local/bin/opencomp-hardware-report"
+install -D -m 0755 "$ROOT_DIR/scripts/opencomp-driver-assistant" "$TEMP_PROFILE/airootfs/usr/local/bin/opencomp-driver-assistant"
 install -D -m 0644 "$ROOT_DIR/scripts/install-system.sh" "$TEMP_PROFILE/airootfs/usr/share/opencomp/install-system.sh"
-
-echo "Building OpenComp Arch from Archiso profile: $RELENG_PROFILE"
-mkarchiso -v -w "$WORK_DIR" -o "$OUT_DIR" "$TEMP_PROFILE"
+install -D -m 0644 "$ROOT_DIR/assets/branding/opencomp-symbol.svg" "$TEMP_PROFILE/airootfs/usr/share/icons/hicolor/scalable/apps/opencomp.svg"
+install -D -m 0644 "$ROOT_DIR/assets/branding/opencomp-symbol.svg" "$TEMP_PROFILE/airootfs/usr/share/pixmaps/opencomp.svg"
+echo "Building OpenComp Arch from Archiso profile: $RELENG_PROFILE"; mkarchiso -v -w "$WORK_DIR" -o "$OUT_DIR" "$TEMP_PROFILE"
 echo "Build finished. Check ISO and checksum files in $OUT_DIR"
