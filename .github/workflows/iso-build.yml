@@ -7,7 +7,7 @@ on:
     tags: ["opencomp-arch-*"]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-iso:
@@ -29,14 +29,29 @@ jobs:
               sha256sum out/*.iso > out/SHA256SUMS
             '
 
-      - name: Upload development ISO and checksums
-        uses: actions/upload-artifact@v4
+      - name: Calculate ISO checksum
+        id: checksum
+        run: |
+          ISO_FILE="$(find out -maxdepth 1 -type f -name '*.iso' -print -quit)"
+          test -n "$ISO_FILE"
+          echo "file=$ISO_FILE" >> "$GITHUB_OUTPUT"
+          echo "sha256=$(sha256sum "$ISO_FILE" | awk '{print $1}')" >> "$GITHUB_OUTPUT"
+
+      # GitHub Actions artifacts are always delivered as ZIP archives.
+      # Publish the ISO as a direct .iso release asset instead.
+      - name: Publish ISO as a direct GitHub Release asset
+        uses: softprops/action-gh-release@v2
         with:
-          name: opencomp-arch-installable-development-iso
-          path: |
-            out/*.iso
-            out/*.iso.md5
-            out/*.iso.sha256
-            out/SHA256SUMS
-          if-no-files-found: error
-          retention-days: 14
+          tag_name: opencomp-arch-build-${{ github.run_number }}
+          name: OpenComp Arch development build #${{ github.run_number }}
+          prerelease: true
+          generate_release_notes: false
+          body: |
+            Automated OpenComp Arch development ISO.
+
+            Built from commit ${{ github.sha }}.
+
+            SHA-256: ${{ steps.checksum.outputs.sha256 }}
+
+            This is a development build. Verify the checksum after downloading.
+          files: ${{ steps.checksum.outputs.file }}
