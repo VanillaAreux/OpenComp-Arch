@@ -8,21 +8,27 @@
 
 OpenComp is an x86_64 Linux distribution project, beginning with an Arch-based installable edition with KDE Plasma on Wayland. Its long-term goal is an independent distribution with its own package infrastructure while keeping the system understandable, modular, and user-controlled.
 
-> **Development status:** early development. The live ISO includes a guided installer and an installed-system setup script. The ISO and the MSI GF63 11SC have not yet been boot- or install-tested. Do not use this project as your primary operating system.
+> **Development status:** early development. The live ISO includes a guided installer and an installed-system setup script, but the image has not yet completed its virtual-machine and real-hardware validation. Do not use this project as your primary operating system.
 
 ## Hardware requirements
 
-Minimum: a 64-bit Intel Core i3-class or AMD equivalent dual-core CPU, 4 GB RAM, 40 GB free storage, 1280 × 720 display, and internet access for installation.
+OpenComp is intended for 64-bit Intel and AMD desktop and laptop computers.
 
-Recommended: Core i5 / Ryzen 5 class CPU, 8 GB RAM or more, and a 64 GB or larger SSD. Four gigabytes is a minimum, not a comfortable multitasking target. See [docs/HARDWARE.md](docs/HARDWARE.md).
+| Component | Minimum | Recommended |
+| --- | --- | --- |
+| Processor | 64-bit dual-core Intel or AMD CPU | Modern Intel Core i5 / AMD Ryzen 5 class or better |
+| Memory | 4 GB RAM | 8 GB RAM or more |
+| Storage | 40 GB free space | 64 GB or larger SSD |
+| Display | 1280 × 720 | 1920 × 1080 |
+| Network | Internet connection for installation | Wi-Fi or Ethernet |
 
-The initial laptop target is the MSI GF63 Thin 11SC with Intel CPU, GTX 1650, and Intel AX201 Wi-Fi. Hardware details vary by regional SKU. The setup script detects the actual GPU and only installs the `nvidia-open` driver for GTX 1650 / TU117 hardware.
+Four gigabytes is a minimum, not a comfortable multitasking target. Integrated graphics are sufficient for the desktop; a dedicated GPU is not required. Graphics and wireless support depend on Linux driver availability for the hardware in the computer. See [docs/HARDWARE.md](docs/HARDWARE.md) for current support notes and known limitations.
 
 ## Install OpenComp
 
 Build the ISO on Arch Linux or download the development ISO artifact from GitHub Actions. Boot it in UEFI mode, connect to the internet, then launch **Install OpenComp** from the welcome screen or application menu.
 
-The installer launches Archinstall's guided text interface. You choose the disk, partitioning, bootloader, account, and KDE Plasma profile. The installer does not select or erase a disk automatically. Choosing an erase-entire-disk layout deletes data on that disk. The first version does not provide a tested one-click Windows dual-boot flow.
+The installer launches Archinstall's guided text interface. You choose the destination disk, partitioning, bootloader, account, and KDE Plasma profile. The installer does not select or erase a disk automatically. Choosing an erase-entire-disk layout deletes data on that disk. The first version does not provide a tested one-click Windows dual-boot flow.
 
 After the base install and first boot, connect to the internet and run:
 
@@ -32,12 +38,12 @@ cd OpenComp-Arch
 sudo ./scripts/install-system.sh
 ~~~
 
-This installs the OpenComp Ember identity, OCM, and laptop support services. On the MSI GTX 1650 configuration it installs the current NVIDIA open kernel modules and PRIME support. See [docs/INSTALLING.md](docs/INSTALLING.md).
+This installs the OpenComp Ember identity, OCM, and common desktop and laptop support services. Hardware-specific driver support is still evolving, so review the hardware guide before installing on systems with unusual graphics or wireless configurations. See [docs/INSTALLING.md](docs/INSTALLING.md).
 
 ## Project goals
 
 - A polished KDE Plasma desktop with the OpenComp Ember orange accent.
-- A reproducible Archiso-based installation image for Intel and AMD x86_64 PCs.
+- A reproducible Archiso-based installation image for Intel and AMD x86_64 desktop and laptop PCs.
 - Safe, reversible desktop customization through **OpenComp Module Manager (OCM)**.
 - A future independent software package manager, **OCPKG**.
 - Clear separation between the OS foundation, software installation, and user customization.
