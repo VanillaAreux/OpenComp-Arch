@@ -1,0 +1,7 @@
+* { font-family: "Noto Sans", "DejaVu Sans", sans-serif; font-size: 12px; min-height: 0; }
+window#waybar { background: rgba(20,22,28,0.96); color: #f2f3f5; border-bottom: 2px solid #f07832; }
+#workspaces, #window, #clock, #network, #pulseaudio, #battery, #tray { padding: 0 10px; margin: 4px 2px; border-radius: 7px; }
+#workspaces button { color: #c6c8ce; padding: 0 8px; border-radius: 6px; }
+#workspaces button.active { color: #fff; background: #d95c24; }
+#clock { font-weight: bold; }
+#network.disconnected, #pulseaudio.muted { color: #f0a080; }

@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 TITLE="OpenComp Installer"
-command -v kdialog >/dev/null 2>&1 || { echo "OpenComp Installer requires KDE and kdialog." >&2; exit 1; }
+command -v kdialog >/dev/null 2>&1 || { echo "OpenComp Installer requires kdialog." >&2; exit 1; }
 command -v archinstall >/dev/null 2>&1 || { kdialog --title "$TITLE" --error "The guided Arch installer is missing from this live image."; exit 1; }
+command -v foot >/dev/null 2>&1 || { kdialog --title "$TITLE" --error "Foot terminal is required to run the guided installer."; exit 1; }
 [[ "$(uname -m)" == "x86_64" ]] || { kdialog --title "$TITLE" --error "This image supports x86_64 Intel and AMD PCs only."; exit 1; }
 ram_kib="$(awk '/MemTotal:/ {print $2}' /proc/meminfo)"
 physical_cores="$(lscpu -p=CORE,SOCKET 2>/dev/null | awk -F, '!/^#/ && NF >= 2 {seen[$1 ":" $2]=1} END {print length(seen)}')"
@@ -15,7 +16,7 @@ if [[ -z "$ram_kib" || "$ram_kib" -lt 4194304 ]]; then
     exit 1
 fi
 if ! curl --fail --silent --show-error --location --max-time 10 https://archlinux.org/ >/dev/null 2>&1; then
-    kdialog --title "$TITLE" --sorry "A working internet connection is required to download the operating system. Connect to Wi-Fi or Ethernet using the KDE network icon, then try again."
+    kdialog --title "$TITLE" --sorry "A working internet connection is required to download the operating system. Connect to Wi-Fi using the network indicator in the top panel, then try again."
     exit 1
 fi
 report="$(opencomp-hardware-report 2>&1)"
@@ -33,25 +34,24 @@ $drives
 
 Four gigabytes is the minimum; 8 GiB or more is recommended. Connect the laptop to its charger before installing."
 kdialog --title "$TITLE" --warningyesno "$warning" || exit 0
-command -v konsole >/dev/null 2>&1 || { kdialog --title "$TITLE" --error "Konsole is required to run the guided installer."; exit 1; }
-kdialog --title "$TITLE" --msgbox "The next window is the guided installer. Choose your destination drive and partitioning mode carefully. For an MSI GF63 with a GTX 1650, choose the NVIDIA open kernel module option for Turing or newer GPUs when offered, and select KDE Plasma with SDDM."
+kdialog --title "$TITLE" --msgbox "The next window is the guided installer. Choose your destination drive and partitioning mode carefully. Niri will be installed by the OpenComp setup script after the base system is installed."
 set +e
 if [[ "$EUID" -eq 0 ]]; then
-    konsole --nofork -e archinstall
+    foot --title="OpenComp Installer" archinstall
     installer_status=$?
 else
-    konsole --nofork -e sudo -E archinstall
+    foot --title="OpenComp Installer" sudo -E archinstall
     installer_status=$?
 fi
 set -e
 if [[ "$installer_status" -eq 0 ]]; then
-    kdialog --title "$TITLE" --msgbox "The guided base installation finished. Boot into the newly installed system, connect it to the internet, then complete the OpenComp desktop setup with:
+    kdialog --title "$TITLE" --msgbox "The guided base installation finished. Boot into the newly installed system, connect to the internet, then complete the OpenComp desktop setup with:
 
 git clone https://github.com/VanillaAreux/OpenComp-Arch.git
 cd OpenComp-Arch
 sudo ./scripts/install-system.sh
 
-That adds OpenComp branding, OCM, laptop support packages, and the appropriate GTX 1650 driver when detected.
+That installs the Niri desktop, OpenComp branding, OCM, and laptop support packages.
 
 Remove the USB drive before booting the installed system."
 else

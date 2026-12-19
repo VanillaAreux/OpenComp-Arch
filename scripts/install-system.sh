@@ -2,12 +2,12 @@
 set -Eeuo pipefail
 ROOT_DIR="$(cd -- "$(dirname -- "$0")/.." && pwd)"
 PROFILE="$ROOT_DIR/profiles/opencomp-arch/airootfs"
-if [[ "$EUID" -ne 0 ]]; then echo "Run this script with sudo: sudo ./scripts/install-system.sh" >&2; exit 1; fi
+if [[ "$EUID" -ne 0 ]]; then echo "Run this script inside sudo: sudo ./scripts/install-system.sh" >&2; exit 1; fi
 if [[ ! -f /etc/arch-release || -d /run/archiso ]]; then echo "Run this script inside the installed Arch-based system, not from the live USB." >&2; exit 1; fi
-if [[ ! -f "$PROFILE/usr/share/color-schemes/OpenComp-Ember.colors" ]]; then echo "OpenComp profile assets are missing. Run the script from the repository root." >&2; exit 1; fi
+if [[ ! -f "$PROFILE/home/opencomp/.config/niri/config.kdl" ]]; then echo "OpenComp Niri assets are missing. Run the script from the repository root." >&2; exit 1; fi
 
-echo "Updating the installed base system and installing OpenComp desktop components..."
-pacman -Syu --needed --noconfirm base-devel bluez bluez-utils cargo dolphin firefox git intel-ucode iwd kdialog kate konsole ark sudo linux-firmware mesa networkmanager noto-fonts pipewire pipewire-alsa pipewire-pulse power-profiles-daemon qt6-svg qt6-wayland rust sddm zram-generator thermald ttf-dejavu vulkan-intel vulkan-radeon wayland wireplumber xdg-desktop-portal-kde xdg-utils xorg-xwayland pciutils sof-firmware
+echo "Installing the OpenComp Niri desktop and system components..."
+pacman -Syu --needed --noconfirm base-devel bluez bluez-utils brightnessctl cargo dolphin fuzzel foot firefox git grim intel-ucode iwd kdialog kate mako networkmanager network-manager-applet niri noto-fonts pipewire pipewire-alsa pipewire-pulse playerctl polkit-gnome power-profiles-daemon qt6-svg qt6-wayland rust sddm slurp sudo swaybg wl-clipboard waybar wayland zram-generator thermald ttf-dejavu vulkan-intel vulkan-radeon wireplumber xdg-desktop-portal xdg-desktop-portal-gtk xdg-utils xorg-xwayland pciutils sof-firmware ark
 
 echo "Applying OpenComp operating-system identity..."
 cat > /usr/lib/os-release <<'OSRELEASE'
@@ -25,21 +25,11 @@ BUG_REPORT_URL="https://github.com/VanillaAreux/OpenComp-Arch/issues"
 LOGO=opencomp
 OSRELEASE
 
-echo "Installing OpenComp Ember desktop, wallpaper, icons, and login branding..."
 install -D -m 0644 "$ROOT_DIR/assets/branding/opencomp-symbol.svg" /usr/share/opencomp/opencomp-symbol.svg
-install -D -m 0644 "$PROFILE/usr/share/color-schemes/OpenComp-Ember.colors" /usr/share/color-schemes/OpenComp-Ember.colors
-install -D -m 0644 "$PROFILE/usr/share/wallpapers/OpenComp-Ember/metadata.desktop" /usr/share/wallpapers/OpenComp-Ember/metadata.desktop
-install -D -m 0644 "$PROFILE/usr/share/wallpapers/OpenComp-Ember/contents/images/1920x1080.svg" /usr/share/wallpapers/OpenComp-Ember/contents/images/1920x1080.svg
 install -D -m 0644 "$ROOT_DIR/assets/branding/opencomp-symbol.svg" /usr/share/icons/hicolor/scalable/apps/opencomp.svg
 install -D -m 0644 "$ROOT_DIR/assets/branding/opencomp-symbol.svg" /usr/share/pixmaps/opencomp.svg
-install -D -m 0644 "$PROFILE/etc/xdg/kdeglobals" /etc/xdg/kdeglobals
-install -D -m 0644 "$PROFILE/etc/xdg/plasma-org.kde.plasma.desktop-appletsrc" /etc/xdg/plasma-org.kde.plasma.desktop-appletsrc
-install -D -m 0644 "$PROFILE/etc/sddm.conf.d/opencomp-branding.conf" /etc/sddm.conf.d/opencomp-branding.conf
-install -D -m 0644 "$PROFILE/usr/share/sddm/themes/breeze/theme.conf.user" /usr/share/sddm/themes/breeze/theme.conf.user
-install -D -m 0644 "$PROFILE/etc/xdg/autostart/opencomp-welcome.desktop" /etc/xdg/autostart/opencomp-welcome.desktop
-for app in opencomp-installer opencomp-welcome opencomp-driver-assistant opencomp-ocm-manager; do
-  install -D -m 0644 "$PROFILE/usr/share/applications/$app.desktop" "/usr/share/applications/$app.desktop"
-done
+install -D -m 0644 "$PROFILE/usr/share/wallpapers/OpenComp-Ember/metadata.desktop" /usr/share/wallpapers/OpenComp-Ember/metadata.desktop
+install -D -m 0644 "$PROFILE/usr/share/wallpapers/OpenComp-Ember/contents/images/1920x1080.svg" /usr/share/wallpapers/OpenComp-Ember/contents/images/1920x1080.svg
 install -D -m 0644 "$PROFILE/etc/motd" /etc/motd
 install -D -m 0644 "$PROFILE/etc/issue" /etc/issue
 cat > /etc/systemd/zram-generator.conf <<'ZRAM'
@@ -57,16 +47,20 @@ install -D -m 0755 "$ROOT_DIR/scripts/opencomp-hardware-report" /usr/local/bin/o
 install -D -m 0755 "$ROOT_DIR/scripts/opencomp-installer" /usr/local/bin/opencomp-installer
 install -D -m 0755 "$ROOT_DIR/scripts/opencomp-driver-assistant" /usr/local/bin/opencomp-driver-assistant
 
-# Network access must be available before NTP can synchronize the clock.
+# Do not hold startup while waiting for network time before Wi-Fi is available.
 systemctl mask systemd-time-wait-sync.service
 systemctl enable NetworkManager.service systemd-timesyncd.service bluetooth.service sddm.service power-profiles-daemon.service thermald.service fstrim.timer
+
 if [[ -n "${SUDO_USER:-}" && "${SUDO_USER:-root}" != "root" ]] && command -v runuser >/dev/null 2>&1; then
   user_home="$(getent passwd "$SUDO_USER" | cut -d: -f6)"
-  if [[ -n "$user_home" ]]; then
-    install -d -o "$SUDO_USER" -g "$SUDO_USER" "$user_home/.config"
-    runuser -u "$SUDO_USER" -- kwriteconfig6 --file "$user_home/.config/kdeglobals" --group General --key ColorScheme OpenComp-Ember || true
-    runuser -u "$SUDO_USER" -- kwriteconfig6 --file "$user_home/.config/kdeglobals" --group Icons --key Theme breeze-dark || true
+  if [[ -n "$user_home" && -d "$user_home" ]]; then
+    install -d -o "$SUDO_USER" -g "$SUDO_USER" "$user_home/.config/niri" "$user_home/.config/waybar"
+    install -m 0644 "$PROFILE/home/opencomp/.config/niri/config.kdl" "$user_home/.config/niri/config.kdl"
+    install -m 0644 "$PROFILE/home/opencomp/.config/waybar/config.jsonc" "$user_home/.config/waybar/config.jsonc"
+    install -m 0644 "$PROFILE/home/opencomp/.config/waybar/style.css" "$user_home/.config/waybar/style.css"
+    chown -R "$SUDO_USER:$(id -gn "$SUDO_USER")" "$user_home/.config/niri" "$user_home/.config/waybar"
   fi
 fi
+
 gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor 2>/dev/null || true
-echo "OpenComp desktop setup completed. Reboot to load the branded login screen and desktop."
+echo "OpenComp Niri desktop setup completed. Reboot and select Niri in the SDDM session menu."

@@ -1,0 +1,13 @@
+{
+  "layer": "top", "position": "top", "height": 34, "spacing": 8,
+  "modules-left": ["niri/workspaces", "niri/window"],
+  "modules-center": ["clock"],
+  "modules-right": ["network", "pulseaudio", "battery", "tray"],
+  "niri/workspaces": {"format": "{index}", "disable-scroll": false},
+  "niri/window": {"format": "{title}", "max-length": 60},
+  "clock": {"format": "{:%a %b %d  %I:%M %p}", "tooltip": true},
+  "network": {"format-wifi": "Wi-Fi {signalStrength}%", "format-ethernet": "Ethernet", "format-disconnected": "Offline", "tooltip-format": "{ifname}: {ipaddr}"},
+  "pulseaudio": {"format": "VOL {volume}%", "format-muted": "Muted"},
+  "battery": {"format": "BAT {capacity}%", "format-charging": "CHG {capacity}%"},
+  "tray": {"spacing": 8}
+}

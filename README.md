@@ -6,13 +6,13 @@
 
 **Open. Modular. Yours.**
 
-OpenComp is an x86_64 Linux distribution project, beginning with an Arch-based installable edition with KDE Plasma on Wayland. Its long-term goal is an independent distribution with its own package infrastructure while keeping the system understandable, modular, and user-controlled.
+OpenComp is an x86_64 Linux distribution project, beginning with an Arch-based installable edition using the Niri scrollable-tiling Wayland compositor. Its long-term goal is an independent distribution with its own package infrastructure while keeping the system understandable, modular, and user-controlled.
 
-> **Development status:** early development. The live ISO includes a guided installer and an installed-system setup script, but the image has not yet completed its virtual-machine and real-hardware validation. Do not use this project as your primary operating system.
+> **Development status:** early development. The live ISO includes a guided installer and an installed-system setup script, but the image has not yet completed full virtual-machine and real-hardware validation. Do not use this project as your primary operating system.
 
 ## Hardware requirements
 
-OpenComp is intended for 64-bit Intel and AMD desktop and laptop computers.
+OpenComp targets 64-bit Intel and AMD desktop and laptop computers.
 
 | Component | Minimum | Recommended |
 | --- | --- | --- |
@@ -22,13 +22,13 @@ OpenComp is intended for 64-bit Intel and AMD desktop and laptop computers.
 | Display | 1280 × 720 | 1920 × 1080 |
 | Network | Internet connection for installation | Wi-Fi or Ethernet |
 
-Four gigabytes is a minimum, not a comfortable multitasking target. Integrated graphics are sufficient for the desktop; a dedicated GPU is not required. Graphics and wireless support depend on Linux driver availability for the hardware in the computer. OpenComp includes a Driver Assistant that detects common hardware and offers conservative driver and firmware recommendations. See [docs/HARDWARE.md](docs/HARDWARE.md) for details and limitations.
+Four gigabytes is a minimum, not a comfortable multitasking target. Integrated graphics are sufficient for the desktop; a dedicated GPU is not required. Graphics and wireless support depend on Linux driver availability. OpenComp includes a Driver Assistant that detects common hardware and offers conservative driver and firmware recommendations. See [docs/HARDWARE.md](docs/HARDWARE.md).
 
 ## Install OpenComp
 
-Build the ISO on Arch Linux or download the development ISO artifact from GitHub Actions. Boot it in UEFI mode, connect to the internet, then launch **Install OpenComp** from the welcome screen or application menu.
+Build the ISO on Arch Linux or download the development ISO from GitHub Releases. Boot it in UEFI mode, connect to the internet, then launch **Install OpenComp** from the welcome screen or application launcher.
 
-The installer launches Archinstall's guided text interface. You choose the destination disk, partitioning, bootloader, account, and KDE Plasma profile. The installer does not select or erase a disk automatically. Choosing an erase-entire-disk layout deletes data on that disk. The first version does not provide a tested one-click Windows dual-boot flow.
+The installer launches Archinstall's guided text interface. You choose the destination disk, partitioning, bootloader, account, and base profile. The installer does not select or erase a disk automatically. Choosing an erase-entire-disk layout deletes data on that disk. The first version does not provide a tested one-click Windows dual-boot flow.
 
 After the base install and first boot, connect to the internet and run:
 
@@ -38,11 +38,11 @@ cd OpenComp-Arch
 sudo ./scripts/install-system.sh
 ~~~
 
-This installs the OpenComp Ember identity, OCM, and common desktop and laptop support services. OpenComp Driver Assistant is available from the welcome screen and application launcher to identify hardware and review driver recommendations. See [docs/INSTALLING.md](docs/INSTALLING.md).
+This installs Niri, Waybar, Fuzzel, Foot, Mako, the OpenComp Niri configuration, OCM, and common laptop support services. See [docs/INSTALLING.md](docs/INSTALLING.md).
 
 ## Project goals
 
-- A polished KDE Plasma desktop with the OpenComp Ember orange accent.
+- A polished Niri Wayland desktop with the OpenComp Ember accent.
 - A reproducible Archiso-based installation image for Intel and AMD x86_64 desktop and laptop PCs.
 - Safe, reversible desktop customization through **OpenComp Module Manager (OCM)**.
 - A future independent software package manager, **OCPKG**.
@@ -52,7 +52,8 @@ This installs the OpenComp Ember identity, OCM, and common desktop and laptop su
 
 | Project | Responsibility |
 | --- | --- |
-| OpenComp Core | Base operating system, boot, services, updates, and system defaults |
+| OpenComp Core | Base operating system, boot, services, and system defaults |
+| Niri | Scrollable-tiling Wayland compositor and window management |
 | OCM | Declarative, user-scoped desktop customization bundles (.ocm) |
 | OCPKG | Future package manager for actual software |
 | Module Library | Distribution and discovery of signed OCM bundles |
@@ -61,7 +62,7 @@ OCM modules are not Linux kernel modules and are not software packages. They des
 
 ## OpenComp Module Manager
 
-OCM can validate and inspect ZIP-compatible .ocm files, create archives, apply the initial KDE appearance allowlist, show transaction history, and roll back prior settings. The first apply adapter supports the KDE color scheme and icon theme. It writes a before-and-after journal, attempts automatic rollback on failure, and preserves later manual edits.
+OCM can validate and inspect ZIP-compatible .ocm files, create archives, show transaction history, and roll back prior settings. Its original appearance adapter is KDE-oriented; a Niri-specific settings adapter is still needed before OCM can manage Niri appearance and keybindings.
 
 ## Build the development ISO
 
@@ -73,7 +74,7 @@ cd OpenComp-Arch
 sudo ./scripts/build-iso.sh
 ~~~
 
-The ISO is written to out/. See [docs/BUILDING.md](docs/BUILDING.md). The GitHub Actions workflow builds the ISO in an Arch Linux container and uploads it as an artifact. A successful build is not the same as a successful virtual-machine or hardware install test.
+The ISO is written to out/. See [docs/BUILDING.md](docs/BUILDING.md). GitHub Actions publishes a direct ISO release asset. A successful build is not the same as a successful virtual-machine or hardware install test.
 
 ## License
 
