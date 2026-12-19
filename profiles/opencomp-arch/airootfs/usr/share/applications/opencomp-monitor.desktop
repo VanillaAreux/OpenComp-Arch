@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=OpenComp Monitor
+Comment=View processor, memory, storage and uptime
+Exec=opencomp-app monitor
+Icon=opencomp
+Terminal=false
+Categories=System;Monitor;

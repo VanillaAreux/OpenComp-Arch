@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=OpenComp Notes
+Comment=Write and save local notes
+Exec=opencomp-app notes
+Icon=opencomp
+Terminal=false
+Categories=Utility;TextEditor;

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=OpenComp Settings
+Comment=Configure your OpenComp desktop and devices
+Exec=opencomp-app settings
+Icon=opencomp
+Terminal=false
+Categories=Settings;DesktopSettings;

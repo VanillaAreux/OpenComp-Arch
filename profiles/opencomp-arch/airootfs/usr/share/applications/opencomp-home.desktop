@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=OpenComp Home
+Comment=A home for your OpenComp desktop
+Exec=opencomp-app home
+Icon=opencomp
+Terminal=false
+Categories=System;

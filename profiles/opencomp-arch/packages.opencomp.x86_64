@@ -37,6 +37,8 @@ gsettings-desktop-schemas
 dconf
 noto-fonts
 noto-fonts-emoji
+python
+tk
 ttf-dejavu
 pavucontrol
 blueman

@@ -4,10 +4,15 @@ TITLE="Welcome to OpenComp"
 command -v kdialog >/dev/null 2>&1 || exit 0
 if [[ "$#" -gt 0 && "$1" == "--once" && -e "$HOME/.config/opencomp/welcome-dismissed" ]]; then exit 0; fi
 mkdir -p "$HOME/.config/opencomp"
-menu=(files "File Manager" web "Web Browser" text "Text Editor" media "Video Player" images "Image Viewer" pdf "PDF Viewer" archive "Archive Manager" calculator "Calculator" calendar "Calendar" clocks "Clocks and timers" audio "Audio settings" bluetooth "Bluetooth devices" hardware "Hardware report" drivers "Driver Assistant" disk "Disks and partitions" usage "Disk usage analyzer" system "System monitor" logs "System logs" fonts "Font Viewer" keys "Passwords and keys" start "Niri desktop tips" ocm "OpenComp Module Manager" docs "Project documentation" about "About OpenComp" dismiss "Dismiss welcome")
+menu=(home "OpenComp Home" settings "OpenComp Settings" store "OpenComp Store" monitor "OpenComp Monitor" notes "OpenComp Notes" files "File Manager" web "Web Browser" text "Text Editor" media "Video Player" images "Image Viewer" pdf "PDF Viewer" archive "Archive Manager" calculator "Calculator" calendar "Calendar" clocks "Clocks and timers" audio "Audio settings" bluetooth "Bluetooth devices" hardware "Hardware report" drivers "Driver Assistant" disk "Disks and partitions" usage "Disk usage analyzer" system "System monitor" logs "System logs" fonts "Font Viewer" keys "Passwords and keys" start "Niri desktop tips" ocm "OpenComp Module Manager" docs "Project documentation" about "About OpenComp" dismiss "Dismiss welcome")
 if [[ -d /run/archiso ]]; then menu=(install "Install OpenComp" "${menu[@]}"); fi
 action="$(kdialog --title "$TITLE" --menu "OpenComp Arch\n\nA focused Niri desktop with everyday apps, a coordinated dark appearance, and the Ember accent.\n\nChoose an application:" "${menu[@]}" 2>/dev/null)" || exit 0
 case "$action" in
+ home) opencomp-app home ;;
+ settings) opencomp-app settings ;;
+ store) opencomp-app store ;;
+ monitor) opencomp-app monitor ;;
+ notes) opencomp-app notes ;;
  install) opencomp-installer ;;
  files) dolphin >/dev/null 2>&1 & ;;
  web) firefox >/dev/null 2>&1 & ;;

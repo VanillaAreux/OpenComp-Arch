@@ -25,6 +25,8 @@ install -D -m 0755 "$ROOT_DIR/scripts/opencomp-welcome" "$TEMP_PROFILE/airootfs/
 install -D -m 0755 "$ROOT_DIR/scripts/opencomp-installer" "$TEMP_PROFILE/airootfs/usr/local/bin/opencomp-installer"
 install -D -m 0755 "$ROOT_DIR/scripts/opencomp-hardware-report" "$TEMP_PROFILE/airootfs/usr/local/bin/opencomp-hardware-report"
 install -D -m 0755 "$ROOT_DIR/scripts/opencomp-driver-assistant" "$TEMP_PROFILE/airootfs/usr/local/bin/opencomp-driver-assistant"
+install -D -m 0755 "$ROOT_DIR/scripts/opencomp-app" "$TEMP_PROFILE/airootfs/usr/local/bin/opencomp-app"
+install -D -m 0644 "$ROOT_DIR/apps/opencomp_apps.py" "$TEMP_PROFILE/airootfs/usr/share/opencomp/opencomp_apps.py"
 install -D -m 0644 "$ROOT_DIR/scripts/install-system.sh" "$TEMP_PROFILE/airootfs/usr/share/opencomp/install-system.sh"
 install -D -m 0644 "$ROOT_DIR/assets/branding/opencomp-symbol.svg" "$TEMP_PROFILE/airootfs/usr/share/icons/hicolor/scalable/apps/opencomp.svg"
 install -D -m 0644 "$ROOT_DIR/assets/branding/opencomp-symbol.svg" "$TEMP_PROFILE/airootfs/usr/share/pixmaps/opencomp.svg"

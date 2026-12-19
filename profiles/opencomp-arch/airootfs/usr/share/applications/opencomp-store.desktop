@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=OpenComp Store
+Comment=Find and install software from configured repositories
+Exec=opencomp-app store
+Icon=opencomp
+Terminal=false
+Categories=System;PackageManager;
