@@ -7,7 +7,7 @@ for path in "$PROFILE/profiledef.sh" "$PACKAGES" "$ROOT_DIR/scripts/build-iso.sh
 for script in "$PROFILE/profiledef.sh" "$ROOT_DIR/scripts/build-iso.sh" "$ROOT_DIR/scripts/check-profile.sh" "$ROOT_DIR/scripts/ocm-manager" "$ROOT_DIR/scripts/opencomp-welcome" "$ROOT_DIR/scripts/opencomp-installer" "$ROOT_DIR/scripts/opencomp-hardware-report" "$ROOT_DIR/scripts/opencomp-driver-assistant" "$ROOT_DIR/scripts/install-system.sh"; do bash -n "$script" || fail "shell syntax check failed: $script"; done
 awk '/^[[:space:]]*($|#)/ { next } $0 !~ /^[a-z0-9@._+-]+$/ { print "invalid package entry on line " NR ": " $0; bad = 1 } seen[$0]++ { print "duplicate package on line " NR ": " $0; bad = 1 } END { exit bad }' "$PACKAGES" || fail "package list validation failed"
 grep -q '^iso_name="opencomp-arch"$' "$PROFILE/profiledef.sh" || fail "unexpected ISO name"
-for package in plasma-workspace sddm networkmanager kdialog qt6-svg xdg-utils archinstall pciutils zram-generator; do grep -qx "$package" "$PACKAGES" || fail "required package missing: $package"; done
+for package in niri waybar fuzzel foot sddm networkmanager kdialog qt6-svg xdg-utils archinstall pciutils zram-generator; do grep -qx "$package" "$PACKAGES" || fail "required package missing: $package"; done
 grep -q '4194304' "$ROOT_DIR/scripts/opencomp-installer" || fail "4 GiB memory floor missing"
 grep -q 'linux-firmware' "$ROOT_DIR/scripts/opencomp-driver-assistant" || fail "firmware path missing"
 grep -q 'nvidia-open' "$ROOT_DIR/scripts/opencomp-driver-assistant" || fail "NVIDIA recommendation missing"
