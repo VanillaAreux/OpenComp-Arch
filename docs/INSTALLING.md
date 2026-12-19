@@ -35,7 +35,7 @@ cd OpenComp-Arch
 sudo ./scripts/install-system.sh
 ~~~
 
-This installs Niri, Waybar, Fuzzel, Foot, Mako, the OpenComp Niri configuration, OCM, common desktop utilities, laptop services, and zram. Reboot and choose **Niri** from the SDDM session selector.
+This installs Niri, Waybar, Fuzzel, Foot, Mako, OCM, common laptop services, and a curated app suite including a file manager, browser, text editors, image and video viewers, PDF viewer, archive manager, calculator, calendar, clocks, disk tools, system monitor, audio controls, and Bluetooth manager. It also applies the coordinated dark GTK/Qt theme and Papirus icon set. Reboot and choose **Niri** from the SDDM session selector.
 
 ## After installation
 

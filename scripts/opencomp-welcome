@@ -4,16 +4,34 @@ TITLE="Welcome to OpenComp"
 command -v kdialog >/dev/null 2>&1 || exit 0
 if [[ "$#" -gt 0 && "$1" == "--once" && -e "$HOME/.config/opencomp/welcome-dismissed" ]]; then exit 0; fi
 mkdir -p "$HOME/.config/opencomp"
-menu=(hardware "View this computer's hardware report" drivers "Find and install recommended drivers" start "Explore OpenComp and its tools" ocm "OpenComp Module Manager" docs "Open project documentation" about "About this edition" dismiss "Dismiss this welcome screen")
-if [[ -d /run/archiso ]]; then menu=(install "Install OpenComp on this computer" "${menu[@]}"); fi
-action="$(kdialog --title "$TITLE" --menu "OpenComp Arch is an Arch-based Linux system with KDE Plasma.\n\nOpen. Modular. Yours." "${menu[@]}" 2>/dev/null)" || exit 0
+menu=(files "File Manager" web "Web Browser" text "Text Editor" media "Video Player" images "Image Viewer" pdf "PDF Viewer" archive "Archive Manager" calculator "Calculator" calendar "Calendar" clocks "Clocks and timers" audio "Audio settings" bluetooth "Bluetooth devices" hardware "Hardware report" drivers "Driver Assistant" disk "Disks and partitions" usage "Disk usage analyzer" system "System monitor" logs "System logs" fonts "Font Viewer" keys "Passwords and keys" start "Niri desktop tips" ocm "OpenComp Module Manager" docs "Project documentation" about "About OpenComp" dismiss "Dismiss welcome")
+if [[ -d /run/archiso ]]; then menu=(install "Install OpenComp" "${menu[@]}"); fi
+action="$(kdialog --title "$TITLE" --menu "OpenComp Arch\n\nA focused Niri desktop with everyday apps, a coordinated dark appearance, and the Ember accent.\n\nChoose an application:" "${menu[@]}" 2>/dev/null)" || exit 0
 case "$action" in
  install) opencomp-installer ;;
- hardware) report="$(opencomp-hardware-report 2>&1)"; kdialog --title "$TITLE: hardware report" --textbox <(printf '%s\n' "$report") 640 420 ;;
+ files) dolphin >/dev/null 2>&1 & ;;
+ web) firefox >/dev/null 2>&1 & ;;
+ text) kate >/dev/null 2>&1 & ;;
+ media) mpv >/dev/null 2>&1 & ;;
+ images) loupe >/dev/null 2>&1 & ;;
+ pdf) evince >/dev/null 2>&1 & ;;
+ archive) file-roller >/dev/null 2>&1 & ;;
+ calculator) gnome-calculator >/dev/null 2>&1 & ;;
+ calendar) gnome-calendar >/dev/null 2>&1 & ;;
+ clocks) gnome-clocks >/dev/null 2>&1 & ;;
+ audio) pavucontrol >/dev/null 2>&1 & ;;
+ bluetooth) blueman-manager >/dev/null 2>&1 & ;;
+ hardware) report="$(opencomp-hardware-report 2>&1)"; kdialog --title "$TITLE: hardware report" --textbox <(printf '%s\n' "$report") 680 440 ;;
  drivers) opencomp-driver-assistant ;;
- start) kdialog --title "$TITLE" --msgbox "Welcome to OpenComp. Use Driver Assistant to identify common graphics and network hardware and review recommended packages. Install the OpenComp desktop layer after the guided base installation to add OCM and the OpenComp identity." ;;
+ disk) gnome-disk-utility >/dev/null 2>&1 & ;;
+ usage) baobab >/dev/null 2>&1 & ;;
+ system) gnome-system-monitor >/dev/null 2>&1 & ;;
+ logs) gnome-logs >/dev/null 2>&1 & ;;
+ fonts) gnome-font-viewer >/dev/null 2>&1 & ;;
+ keys) seahorse >/dev/null 2>&1 & ;;
+ start) kdialog --title "$TITLE" --msgbox "Niri uses scrollable tiling columns. Super+Space opens the app launcher, Super+Enter opens the terminal, Super+E opens files, Super+B opens the browser, and Super+P opens audio settings. Use Super+H/J/K/L to move between windows. The top panel includes workspaces, network, Bluetooth, audio, brightness, battery, and tray controls." ;;
  ocm) opencomp-ocm-manager ;;
  docs) xdg-open "https://github.com/VanillaAreux/OpenComp-Arch" >/dev/null 2>&1 & ;;
- about) kdialog --title "$TITLE" --msgbox "OpenComp Arch\n\nArchitecture: x86_64\nDesktop: KDE Plasma on Wayland\nFoundation: Arch Linux\nPackage manager: pacman\nInstaller: Archinstall guided installer\nCustomization: OpenComp Module Manager (OCM)\n\nThis is an early development edition. Back up your data before installing." ;;
+ about) kdialog --title "$TITLE" --msgbox "OpenComp Arch\n\nArchitecture: x86_64\nDesktop: Niri on Wayland\nFoundation: Arch Linux\nPackage manager: pacman\nInstaller: Archinstall guided installer\nCustomization: OpenComp Module Manager (OCM)\n\nEarly development edition. Back up your data before installing." ;;
  dismiss) : > "$HOME/.config/opencomp/welcome-dismissed" ;;
 esac

@@ -38,11 +38,11 @@ cd OpenComp-Arch
 sudo ./scripts/install-system.sh
 ~~~
 
-This installs Niri, Waybar, Fuzzel, Foot, Mako, the OpenComp Niri configuration, OCM, and common laptop support services. See [docs/INSTALLING.md](docs/INSTALLING.md).
+This installs Niri, Waybar, Fuzzel, Foot, Mako, OCM, and a curated everyday app suite: Firefox, Dolphin, Kate, Loupe, MPV, Evince, File Roller, Calculator, Calendar, Clocks, Disk Utility, System Monitor, audio controls, and Bluetooth management. GTK and Qt applications receive coordinated dark styling, Papirus icons, and the OpenComp Ember panel accent. See [docs/INSTALLING.md](docs/INSTALLING.md).
 
 ## Project goals
 
-- A polished Niri Wayland desktop with the OpenComp Ember accent.
+- A polished Niri Wayland desktop with a coordinated dark application theme and the OpenComp Ember accent.
 - A reproducible Archiso-based installation image for Intel and AMD x86_64 desktop and laptop PCs.
 - Safe, reversible desktop customization through **OpenComp Module Manager (OCM)**.
 - A future independent software package manager, **OCPKG**.

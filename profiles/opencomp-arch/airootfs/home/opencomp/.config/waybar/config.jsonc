@@ -1,13 +1,51 @@
 {
-  "layer": "top", "position": "top", "height": 34, "spacing": 8,
-  "modules-left": ["niri/workspaces", "niri/window"],
+  "layer": "top",
+  "position": "top",
+  "height": 38,
+  "spacing": 7,
+  "margin-top": 6,
+  "margin-left": 8,
+  "margin-right": 8,
+  "modules-left": ["custom/launcher", "niri/workspaces", "niri/window"],
   "modules-center": ["clock"],
-  "modules-right": ["network", "pulseaudio", "battery", "tray"],
+  "modules-right": ["network", "bluetooth", "pulseaudio", "backlight", "battery", "tray"],
+  "custom/launcher": {
+    "format": "  OPENCOMP  ",
+    "tooltip": false,
+    "on-click": "fuzzel"
+  },
   "niri/workspaces": {"format": "{index}", "disable-scroll": false},
-  "niri/window": {"format": "{title}", "max-length": 60},
-  "clock": {"format": "{:%a %b %d  %I:%M %p}", "tooltip": true},
-  "network": {"format-wifi": "Wi-Fi {signalStrength}%", "format-ethernet": "Ethernet", "format-disconnected": "Offline", "tooltip-format": "{ifname}: {ipaddr}"},
-  "pulseaudio": {"format": "VOL {volume}%", "format-muted": "Muted"},
-  "battery": {"format": "BAT {capacity}%", "format-charging": "CHG {capacity}%"},
+  "niri/window": {"format": "{title}", "max-length": 48},
+  "clock": {
+    "format": "{:%a  %b %d   %I:%M %p}",
+    "tooltip": true,
+    "tooltip-format": "{:%A, %B %d, %Y}"
+  },
+  "network": {
+    "format-wifi": "Wi-Fi {signalStrength}%",
+    "format-ethernet": "Wired",
+    "format-disconnected": "Offline",
+    "tooltip-format": "{ifname}: {ipaddr}",
+    "on-click": "nm-connection-editor"
+  },
+  "bluetooth": {
+    "format": "BT {status}",
+    "format-disabled": "BT Off",
+    "format-connected": "BT {num_connections}",
+    "on-click": "blueman-manager"
+  },
+  "pulseaudio": {
+    "format": "VOL {volume}%",
+    "format-muted": "Muted",
+    "on-click": "pavucontrol",
+    "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+    "scroll-step": 5
+  },
+  "backlight": {"format": "Brightness {percent}%"},
+  "battery": {
+    "format": "BAT {capacity}%",
+    "format-charging": "Charging {capacity}%",
+    "states": {"warning": 25, "critical": 10}
+  },
   "tray": {"spacing": 8}
 }

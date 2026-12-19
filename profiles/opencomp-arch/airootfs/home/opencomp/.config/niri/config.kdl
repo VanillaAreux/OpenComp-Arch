@@ -25,6 +25,9 @@ layout {
 binds {
     Mod+Return { spawn "foot"; }
     Mod+Space { spawn "fuzzel"; }
+    Mod+E { spawn "dolphin"; }
+    Mod+B { spawn "firefox"; }
+    Mod+P { spawn "pavucontrol"; }
     Mod+Q { close-window; }
     Mod+F { maximize-column; }
     Mod+V { toggle-window-floating; }

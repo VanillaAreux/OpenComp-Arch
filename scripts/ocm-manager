@@ -15,7 +15,7 @@ show_output() {
   kdialog --title "$heading" --textbox <(printf '%s\n' "$body") 640 420
 }
 while true; do
-  action="$(kdialog --title "$TITLE" --menu "Manage safe, reversible desktop customization bundles." \
+  action="$(kdialog --title "$TITLE" --menu "Manage safe, reversible OpenComp appearance bundles." \
     apply "Review and apply an .ocm module" \
     inspect "Inspect a module without changing anything" \
     pack "Create an .ocm archive from a module folder" \
@@ -27,7 +27,7 @@ while true; do
       module="$(kdialog --title "$TITLE" --getopenfilename "$HOME" "*.ocm|OpenComp Modules (*.ocm)" 2>/dev/null)" || continue
       [[ -n "$module" ]] || continue
       details="$(ocm inspect "$module" 2>&1)" || { show_output "$TITLE: validation failed" "$details"; continue; }
-      if kdialog --title "$TITLE" --yesno "$details\n\nThe first apply engine changes only KDE color-scheme and icon-theme settings. A backup journal will be created. Continue?"; then
+      if kdialog --title "$TITLE" --yesno "$details\n\nThe current apply engine changes supported color-scheme and icon-theme settings. Niri layout and keybinding modules are not supported yet. A backup journal will be created. Continue?"; then
         result="$(ocm apply "$module" 2>&1)" || { show_output "$TITLE: apply failed" "$result"; continue; }
         kdialog --title "$TITLE" --msgbox "$result"
       fi
@@ -62,7 +62,7 @@ while true; do
       fi
       ;;
     about)
-      kdialog --title "$TITLE" --msgbox "OpenComp Module Manager\n\nOpen. Modular. Yours.\n\nOCM manages user-level desktop preferences. It is separate from software installation and does not execute module scripts."
+      kdialog --title "$TITLE" --msgbox "OpenComp Module Manager\n\nOpen. Modular. Yours.\n\nOCM manages user-level appearance preferences. It is separate from software installation and does not execute module scripts. Niri-specific layout and keybinding modules are planned but not supported by this build."
       ;;
   esac
 done

@@ -1,4 +1,4 @@
-# OpenComp live desktop and installer tools. Archiso releng packages are retained.
+# OpenComp live desktop, applications, and installer tools.
 base
 linux
 linux-firmware
@@ -27,8 +27,35 @@ firefox
 kate
 ark
 kdialog
+breeze
+qt6ct
 qt6-wayland
 qt6-svg
+adw-gtk-theme
+papirus-icon-theme
+gsettings-desktop-schemas
+dconf
+noto-fonts
+noto-fonts-emoji
+ttf-dejavu
+pavucontrol
+blueman
+loupe
+mpv
+gnome-calculator
+gnome-calendar
+gnome-characters
+gnome-clocks
+gnome-disk-utility
+gnome-font-viewer
+gnome-logs
+gnome-system-monitor
+gnome-text-editor
+file-roller
+evince
+baobab
+seahorse
+nm-connection-editor
 xdg-utils
 pciutils
 usbutils
@@ -46,8 +73,6 @@ wireplumber
 mesa
 vulkan-intel
 vulkan-radeon
-noto-fonts
-ttf-dejavu
 git
 curl
 brightnessctl

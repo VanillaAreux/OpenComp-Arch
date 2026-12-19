@@ -6,8 +6,8 @@ if [[ "$EUID" -ne 0 ]]; then echo "Run this script inside sudo: sudo ./scripts/i
 if [[ ! -f /etc/arch-release || -d /run/archiso ]]; then echo "Run this script inside the installed Arch-based system, not from the live USB." >&2; exit 1; fi
 if [[ ! -f "$PROFILE/home/opencomp/.config/niri/config.kdl" ]]; then echo "OpenComp Niri assets are missing. Run the script from the repository root." >&2; exit 1; fi
 
-echo "Installing the OpenComp Niri desktop and system components..."
-pacman -Syu --needed --noconfirm base-devel bluez bluez-utils brightnessctl cargo dolphin fuzzel foot firefox git grim intel-ucode iwd kdialog kate mako networkmanager network-manager-applet niri noto-fonts pipewire pipewire-alsa pipewire-pulse playerctl polkit-gnome power-profiles-daemon qt6-svg qt6-wayland rust sddm slurp sudo swaybg wl-clipboard waybar wayland zram-generator thermald ttf-dejavu vulkan-intel vulkan-radeon wireplumber xdg-desktop-portal xdg-desktop-portal-gtk xdg-utils xorg-xwayland pciutils sof-firmware ark
+echo "Installing the OpenComp Niri desktop and application suite..."
+pacman -Syu --needed --noconfirm adw-gtk-theme ark baobab base-devel bluez bluez-utils blueman breeze brightnessctl cargo dconf dolphin evince file-roller firefox foot fuzzel git gnome-calculator gnome-calendar gnome-characters gnome-clocks gnome-disk-utility gnome-font-viewer gnome-logs gnome-system-monitor gnome-text-editor grim iwd kdialog kate loupe mako mpv networkmanager network-manager-applet nm-connection-editor niri noto-fonts noto-fonts-emoji papirus-icon-theme pavucontrol pipewire pipewire-alsa pipewire-pulse playerctl polkit-gnome power-profiles-daemon qt6-svg qt6-wayland qt6ct rust seahorse sddm slurp sudo swaybg waybar wayland wl-clipboard zram-generator thermald ttf-dejavu vulkan-intel vulkan-radeon wireplumber xdg-desktop-portal xdg-desktop-portal-gtk xdg-utils xorg-xwayland pciutils sof-firmware gsettings-desktop-schemas curl intel-ucode
 
 echo "Applying OpenComp operating-system identity..."
 cat > /usr/lib/os-release <<'OSRELEASE'
@@ -32,6 +32,13 @@ install -D -m 0644 "$PROFILE/usr/share/wallpapers/OpenComp-Ember/metadata.deskto
 install -D -m 0644 "$PROFILE/usr/share/wallpapers/OpenComp-Ember/contents/images/1920x1080.svg" /usr/share/wallpapers/OpenComp-Ember/contents/images/1920x1080.svg
 install -D -m 0644 "$PROFILE/etc/motd" /etc/motd
 install -D -m 0644 "$PROFILE/etc/issue" /etc/issue
+install -D -m 0644 "$PROFILE/etc/environment.d/90-opencomp-theme.conf" /etc/environment.d/90-opencomp-theme.conf
+install -D -m 0644 "$PROFILE/etc/skel/.config/gtk-3.0/settings.ini" /etc/skel/.config/gtk-3.0/settings.ini
+install -D -m 0644 "$PROFILE/etc/skel/.config/gtk-4.0/settings.ini" /etc/skel/.config/gtk-4.0/settings.ini
+install -D -m 0644 "$PROFILE/etc/skel/.config/qt6ct/qt6ct.conf" /etc/skel/.config/qt6ct/qt6ct.conf
+for app in opencomp-installer opencomp-welcome opencomp-driver-assistant opencomp-ocm-manager; do
+  install -D -m 0644 "$PROFILE/usr/share/applications/$app.desktop" "/usr/share/applications/$app.desktop"
+done
 cat > /etc/systemd/zram-generator.conf <<'ZRAM'
 [zram0]
 zram-size = ram / 2
@@ -47,20 +54,22 @@ install -D -m 0755 "$ROOT_DIR/scripts/opencomp-hardware-report" /usr/local/bin/o
 install -D -m 0755 "$ROOT_DIR/scripts/opencomp-installer" /usr/local/bin/opencomp-installer
 install -D -m 0755 "$ROOT_DIR/scripts/opencomp-driver-assistant" /usr/local/bin/opencomp-driver-assistant
 
-# Do not hold startup while waiting for network time before Wi-Fi is available.
 systemctl mask systemd-time-wait-sync.service
 systemctl enable NetworkManager.service systemd-timesyncd.service bluetooth.service sddm.service power-profiles-daemon.service thermald.service fstrim.timer
 
 if [[ -n "${SUDO_USER:-}" && "${SUDO_USER:-root}" != "root" ]] && command -v runuser >/dev/null 2>&1; then
   user_home="$(getent passwd "$SUDO_USER" | cut -d: -f6)"
   if [[ -n "$user_home" && -d "$user_home" ]]; then
-    install -d -o "$SUDO_USER" -g "$SUDO_USER" "$user_home/.config/niri" "$user_home/.config/waybar"
+    install -d -o "$SUDO_USER" -g "$SUDO_USER" "$user_home/.config/niri" "$user_home/.config/waybar" "$user_home/.config/gtk-3.0" "$user_home/.config/gtk-4.0" "$user_home/.config/qt6ct"
     install -m 0644 "$PROFILE/home/opencomp/.config/niri/config.kdl" "$user_home/.config/niri/config.kdl"
     install -m 0644 "$PROFILE/home/opencomp/.config/waybar/config.jsonc" "$user_home/.config/waybar/config.jsonc"
     install -m 0644 "$PROFILE/home/opencomp/.config/waybar/style.css" "$user_home/.config/waybar/style.css"
-    chown -R "$SUDO_USER:$(id -gn "$SUDO_USER")" "$user_home/.config/niri" "$user_home/.config/waybar"
+    install -m 0644 "$PROFILE/home/opencomp/.config/gtk-3.0/settings.ini" "$user_home/.config/gtk-3.0/settings.ini"
+    install -m 0644 "$PROFILE/home/opencomp/.config/gtk-4.0/settings.ini" "$user_home/.config/gtk-4.0/settings.ini"
+    install -m 0644 "$PROFILE/home/opencomp/.config/qt6ct/qt6ct.conf" "$user_home/.config/qt6ct/qt6ct.conf"
+    chown -R "$SUDO_USER:$(id -gn "$SUDO_USER")" "$user_home/.config/niri" "$user_home/.config/waybar" "$user_home/.config/gtk-3.0" "$user_home/.config/gtk-4.0" "$user_home/.config/qt6ct"
   fi
 fi
 
 gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor 2>/dev/null || true
-echo "OpenComp Niri desktop setup completed. Reboot and select Niri in the SDDM session menu."
+echo "OpenComp Niri desktop and app suite installed. Log out and back in, or reboot, to apply the complete theme."
