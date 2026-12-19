@@ -12,7 +12,7 @@ grep -q '4194304' "$ROOT_DIR/scripts/opencomp-installer" || fail "4 GiB memory f
 grep -q 'linux-firmware' "$ROOT_DIR/scripts/opencomp-driver-assistant" || fail "firmware path missing"
 grep -q 'nvidia-open' "$ROOT_DIR/scripts/opencomp-driver-assistant" || fail "NVIDIA recommendation missing"
 grep -q 'opencomp-driver-assistant' "$ROOT_DIR/scripts/opencomp-welcome" || fail "driver assistant missing from welcome menu"
-python -c "from pathlib import Path; p=Path(\"$ROOT_DIR/apps/opencomp_apps.py\"); compile(p.read_text(), str(p), \"exec\")" || fail "OpenComp app syntax check failed"
+python3 -c "from pathlib import Path; p=Path(\"$ROOT_DIR/apps/opencomp_apps.py\"); compile(p.read_text(), str(p), \"exec\")" || fail "OpenComp app syntax check failed"
 for app in home settings store monitor notes; do grep -q "opencomp-app $app" "$PROFILE/airootfs/usr/share/applications/opencomp-$app.desktop" || fail "missing OpenComp $app launcher"; done
 for app in home settings store monitor notes; do grep -q "$app)" "$ROOT_DIR/scripts/opencomp-welcome" || fail "missing $app route in welcome"; done
 grep -q '<svg' "$ROOT_DIR/assets/branding/opencomp-symbol.svg" || fail "brand symbol is not SVG"
