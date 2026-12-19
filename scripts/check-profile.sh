@@ -12,7 +12,9 @@ grep -q '4194304' "$ROOT_DIR/scripts/opencomp-installer" || fail "4 GiB memory f
 grep -q 'linux-firmware' "$ROOT_DIR/scripts/opencomp-driver-assistant" || fail "firmware path missing"
 grep -q 'nvidia-open' "$ROOT_DIR/scripts/opencomp-driver-assistant" || fail "NVIDIA recommendation missing"
 grep -q 'opencomp-driver-assistant' "$ROOT_DIR/scripts/opencomp-welcome" || fail "driver assistant missing from welcome menu"
-python -m py_compile "$ROOT_DIR/apps/opencomp_apps.py" || fail "OpenComp app syntax check failed"
+python -c "from pathlib import Path; p=Path(\"$ROOT_DIR/apps/opencomp_apps.py\"); compile(p.read_text(), str(p), \"exec\")" || fail "OpenComp app syntax check failed"
+for app in home settings store monitor notes; do grep -q "opencomp-app $app" "$PROFILE/airootfs/usr/share/applications/opencomp-$app.desktop" || fail "missing OpenComp $app launcher"; done
+for app in home settings store monitor notes; do grep -q "$app)" "$ROOT_DIR/scripts/opencomp-welcome" || fail "missing $app route in welcome"; done
 grep -q '<svg' "$ROOT_DIR/assets/branding/opencomp-symbol.svg" || fail "brand symbol is not SVG"
 if command -v cargo >/dev/null 2>&1; then (cd "$ROOT_DIR" && cargo fmt --all && cargo test --workspace); archive="$(mktemp --suffix=.ocm)"; rm -f "$archive"; (cd "$ROOT_DIR" && cargo run -p ocm -- pack modules/examples/minimal-desktop "$archive" && cargo run -p ocm -- validate "$archive"); rm -f "$archive"; else echo "Cargo not installed; skipping OCM tests."; fi
 echo "OpenComp profile checks passed."

@@ -115,7 +115,7 @@ def store():
                         iid=tree.insert("","end",values=(pkg,ver,desc)); found[iid]=pkg
                     status.set(f"{len(rows)} result(s). Select a package to install.")
                 u.root.after(0,show)
-            except Exception as e: u.root.after(0,lambda:status.set(f"Search failed: {e}"))
+            except Exception as e: u.root.after(0,lambda err=e:status.set(f"Search failed: {err}"))
         threading.Thread(target=worker,daemon=True).start()
     def install():
         sel=tree.selection()
@@ -123,7 +123,7 @@ def store():
         pkg=found[sel[0]]
         if not messagebox.askyesno("Install software",f"Install {pkg} from your configured repositories?"):return
         if not shutil.which("pkexec"):messagebox.showerror("Authorization unavailable","pkexec is required for authorized installs.");return
-        launch("pkexec","pacman","-S","--needed",pkg); status.set(f"Install request started for {pkg}. Follow the authorization prompt.")
+        launch("foot","-e","pkexec","pacman","-S","--needed","--noconfirm",pkg); status.set(f"Install request started for {pkg}. Follow the authorization prompt.")
     ttk.Button(bar,text="Search",style="Accent.TButton",command=search).pack(side="left")
     ttk.Button(u.body,text="Install selected",command=install).pack(anchor="w",pady=8); entry.bind("<Return>",lambda _e:search()); u.run()
 def main():

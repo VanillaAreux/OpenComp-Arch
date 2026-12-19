@@ -38,7 +38,7 @@ cd OpenComp-Arch
 sudo ./scripts/install-system.sh
 ~~~
 
-This installs Niri, Waybar, Fuzzel, Foot, Mako, OCM, and a curated everyday app suite: Firefox, Dolphin, Kate, Loupe, MPV, Evince, File Roller, Calculator, Calendar, Clocks, Disk Utility, System Monitor, audio controls, and Bluetooth management. GTK and Qt applications receive coordinated dark styling, Papirus icons, and the OpenComp Ember panel accent. See [docs/INSTALLING.md](docs/INSTALLING.md).
+This installs Niri, Waybar, Fuzzel, Foot, Mako, OCM, and an original OpenComp app suite: **Home**, **Settings**, **Store**, **Monitor**, and **Notes**. Home is the app hub; Settings controls GTK dark preference and opens device tools; Store searches Arch repositories and starts authorized installs; Monitor reports load, memory, storage, and uptime; Notes saves local Markdown files. A curated set of upstream apps is also included: Firefox, Dolphin, Kate, Loupe, MPV, Evince, File Roller, Calculator, Calendar, Clocks, Disk Utility, System Monitor, audio controls, and Bluetooth management. GTK and Qt applications receive coordinated dark styling, Papirus icons, and the OpenComp Ember panel accent. See [docs/INSTALLING.md](docs/INSTALLING.md).
 
 ## Project goals
 
