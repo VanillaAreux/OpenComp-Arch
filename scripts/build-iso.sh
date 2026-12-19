@@ -15,6 +15,10 @@ echo "Building OpenComp Rust tools..."; (cd "$ROOT_DIR" && cargo build --release
 cp -a "$RELENG_PROFILE/." "$TEMP_PROFILE/"; install -m 0644 "$PROJECT_PROFILE/profiledef.sh" "$TEMP_PROFILE/profiledef.sh"
 cat "$RELENG_PROFILE/packages.x86_64" "$PROJECT_PROFILE/packages.opencomp.x86_64" | awk 'NF && !/^#/ && !seen[$0]++ { print }' > "$TEMP_PROFILE/packages.x86_64"
 cp -a "$PROJECT_PROFILE/airootfs/." "$TEMP_PROFILE/airootfs/"
+# Never block boot waiting for NTP before the user can connect to Wi-Fi.
+install -d "$TEMP_PROFILE/airootfs/etc/systemd/system/multi-user.target.wants"
+ln -sfn /dev/null "$TEMP_PROFILE/airootfs/etc/systemd/system/systemd-time-wait-sync.service"
+ln -sfn /usr/lib/systemd/system/systemd-timesyncd.service "$TEMP_PROFILE/airootfs/etc/systemd/system/multi-user.target.wants/systemd-timesyncd.service"
 install -D -m 0755 "$ROOT_DIR/target/release/ocm" "$TEMP_PROFILE/airootfs/usr/bin/ocm"
 install -D -m 0755 "$ROOT_DIR/scripts/ocm-manager" "$TEMP_PROFILE/airootfs/usr/local/bin/opencomp-ocm-manager"
 install -D -m 0755 "$ROOT_DIR/scripts/opencomp-welcome" "$TEMP_PROFILE/airootfs/usr/local/bin/opencomp-welcome"

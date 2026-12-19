@@ -57,7 +57,9 @@ install -D -m 0755 "$ROOT_DIR/scripts/opencomp-hardware-report" /usr/local/bin/o
 install -D -m 0755 "$ROOT_DIR/scripts/opencomp-installer" /usr/local/bin/opencomp-installer
 install -D -m 0755 "$ROOT_DIR/scripts/opencomp-driver-assistant" /usr/local/bin/opencomp-driver-assistant
 
-systemctl enable NetworkManager.service bluetooth.service sddm.service power-profiles-daemon.service thermald.service fstrim.timer
+# Network access must be available before NTP can synchronize the clock.
+systemctl mask systemd-time-wait-sync.service
+systemctl enable NetworkManager.service systemd-timesyncd.service bluetooth.service sddm.service power-profiles-daemon.service thermald.service fstrim.timer
 if [[ -n "${SUDO_USER:-}" && "${SUDO_USER:-root}" != "root" ]] && command -v runuser >/dev/null 2>&1; then
   user_home="$(getent passwd "$SUDO_USER" | cut -d: -f6)"
   if [[ -n "$user_home" ]]; then
