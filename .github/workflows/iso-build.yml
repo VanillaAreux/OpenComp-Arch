@@ -29,17 +29,18 @@ jobs:
               sha256sum out/*.iso > out/SHA256SUMS
             '
 
-      - name: Calculate ISO checksum
-        id: checksum
+      - name: Split ISO into GitHub-compatible release parts
+        id: package
         run: |
           ISO_FILE="$(find out -maxdepth 1 -type f -name '*.iso' -print -quit)"
           test -n "$ISO_FILE"
-          echo "file=$ISO_FILE" >> "$GITHUB_OUTPUT"
+          # GitHub rejects any single release asset >= 2 GiB.
+          split -b 1800M -d -a 2 "$ISO_FILE" "$ISO_FILE.part"
+          echo "parts=$(printf '%s\n' "$ISO_FILE".part* | tr '\n' ' ')" >> "$GITHUB_OUTPUT"
+          echo "iso_name=$(basename "$ISO_FILE")" >> "$GITHUB_OUTPUT"
           echo "sha256=$(sha256sum "$ISO_FILE" | awk '{print $1}')" >> "$GITHUB_OUTPUT"
 
-      # GitHub Actions artifacts are always delivered as ZIP archives.
-      # Publish the ISO as a direct .iso release asset instead.
-      - name: Publish ISO as a direct GitHub Release asset
+      - name: Publish ISO parts as GitHub Release assets
         uses: softprops/action-gh-release@v2
         with:
           tag_name: oc-build-${{ github.run_number }}
@@ -51,7 +52,15 @@ jobs:
 
             Built from commit ${{ github.sha }}.
 
-            SHA-256: ${{ steps.checksum.outputs.sha256 }}
+            The ISO is split into numbered parts because GitHub limits each release asset to less than 2 GiB.
 
-            This is a development build. Verify the checksum after downloading.
-          files: ${{ steps.checksum.outputs.file }}
+            Reassemble after downloading all parts:
+            - Linux/macOS: cat ${{ steps.package.outputs.iso_name }}.part* > ${{ steps.package.outputs.iso_name }}
+            - Windows CMD: copy /b ${{ steps.package.outputs.iso_name }}.part00+${{ steps.package.outputs.iso_name }}.part01 ${{ steps.package.outputs.iso_name }}
+
+            SHA-256 of the reassembled ISO: ${{ steps.package.outputs.sha256 }}
+
+            This is a development build. Verify the checksum after reassembly.
+          files: |
+            out/*.iso.part*
+            out/SHA256SUMS
