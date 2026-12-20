@@ -85,3 +85,5 @@ slurp
 wine
 winetricks
 flatpak
+shared-mime-info
+desktop-file-utils
