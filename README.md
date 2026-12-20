@@ -6,7 +6,7 @@
 
 **Open. Modular. Yours.**
 
-OpenComp is an x86_64 Linux distribution project, beginning with an Arch-based installable edition using the Niri scrollable-tiling Wayland compositor. Its long-term goal is an independent distribution with its own package infrastructure while keeping the system understandable, modular, and user-controlled.
+OpenComp is an x86_64 Linux distribution project, beginning with an Arch-based installable edition using the KDE Plasma Wayland desktop. Its long-term goal is an independent distribution with its own package infrastructure while keeping the system understandable, modular, and user-controlled.
 
 > **Development status:** early development. The live ISO includes a guided installer and an installed-system setup script, but the image has not yet completed full virtual-machine and real-hardware validation. Do not use this project as your primary operating system.
 
@@ -38,7 +38,7 @@ cd OpenComp-Arch
 sudo ./scripts/install-system.sh
 ~~~
 
-This installs the Niri desktop, Waybar, Fuzzel, Foot, Mako, OCM, OpenComp Updater, and the original OpenComp application suite:
+This installs KDE Plasma, the OpenComp Ember desktop integration, OCM, OpenComp Updater, and the original OpenComp application suite:
 
 - **Updater** checks the latest OpenComp main revision, updates Arch packages and OpenComp components, backs up desktop settings, and saves refreshed Niri/Waybar defaults as `.opencomp-new` files rather than overwriting personal configurations.\n- **Home** is the Ember workspace dashboard with quick access to system tools and apps.
 - **Settings** controls the GTK dark/light preference and opens device, driver, and module tools.
@@ -47,6 +47,6 @@ This installs the Niri desktop, Waybar, Fuzzel, Foot, Mako, OCM, OpenComp Update
 - **Notes** edits local Markdown notes in `Documents/OpenComp Notes`.
 - **App Hub** routes supported Windows, Android, and Linux installer files to their available runtimes. macOS support is an experimental information-only path, not a working general-purpose app runner.
 
-The desktop uses a graphite surface system, Ember-orange focus accents, a custom Waybar layout, and Niri's scrollable columns. Quick keys: **Super+Shift+Space** for Home, **Super+Comma** for Settings, **Super+N** for Notes, **Super+M** for Monitor, and **Super+Shift+B** for App Hub. **Super+Space** opens the app launcher, **Super+Enter** opens the terminal, and **Super+/** opens Niri's shortcut overlay.
+The desktop uses KDE Plasma with graphite surfaces and Ember-orange accents. Plasma provides the panel, application launcher, window management, system settings, notifications, and desktop effects. OpenComp apps appear in the application launcher.
 
 A curated set of upstream apps is also included: Firefox, Dolphin, Kate, Loupe, MPV, Evince, File Roller, Calculator, Calendar, Clocks, Disk Utility, System Monitor, audio controls, and Bluetooth management. GTK and Qt applications receive coordinated dark styling, Papirus icons, and the OpenComp Ember accent. See [docs/INSTALLING.md](docs/INSTALLING.md).
