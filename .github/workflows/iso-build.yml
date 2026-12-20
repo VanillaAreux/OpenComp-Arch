@@ -28,6 +28,9 @@ jobs:
               ./scripts/build-iso.sh
               sha256sum out/*.iso > out/SHA256SUMS
             '
+          # The privileged container creates root-owned files in the mounted
+          # workspace. Return ownership to the runner before packaging assets.
+          sudo chown -R "$(id -u):$(id -g)" out
 
       - name: Split ISO into GitHub-compatible release parts
         id: package
