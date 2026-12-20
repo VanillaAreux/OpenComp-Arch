@@ -15,8 +15,8 @@ OpenComp is an installable Arch-based system with a KDE Plasma Wayland desktop. 
 ## Start the installer
 
 1. Boot the OpenComp USB in UEFI mode.
-2. Connect to Wi-Fi or Ethernet from the Waybar network indicator or with `nmtui`.
-3. Open **Welcome to OpenComp** and choose **Install OpenComp**, or launch **OpenComp Installer** from the application launcher.
+2. Connect to Wi-Fi or Ethernet from the Plasma system tray or with `nmtui`.
+3. Open **Welcome to OpenComp** and choose **Install OpenComp**, or launch **OpenComp Installer** from the Plasma application launcher.
 4. Review the hardware report and detected disks.
 5. The guided Archinstall interface opens in a terminal. Complete its keyboard, mirror, disk, bootloader, user, and profile steps.
 6. Choose a minimal/base profile rather than installing a second desktop environment. Choose **SDDM** if prompted. KDE Plasma is installed by the OpenComp setup script after the base system boots.
@@ -35,7 +35,11 @@ cd OpenComp-Arch
 sudo ./scripts/install-system.sh
 ~~~
 
-This installs KDE Plasma, the OpenComp Ember desktop integration, OCM, common laptop services, and a curated app suite including a file manager, browser, text editors, image and video viewers, PDF viewer, archive manager, calculator, calendar, clocks, disk tools, system monitor, audio controls, and Bluetooth manager. It also applies the coordinated dark GTK/Qt theme and Papirus icon set. Reboot and choose **Plasma (Wayland)** from the SDDM session selector.
+This installs KDE Plasma, the OpenComp Ember desktop integration, OCM, common laptop services, and a curated app suite including Dolphin, Firefox, Kate, image and video viewers, Okular, Ark, calculator, system monitor, audio controls, and Bluetooth manager. It also applies the coordinated dark GTK/Qt theme and Papirus icon set. Reboot to enter **Plasma (Wayland)**.
+
+## Upgrade an older OpenComp installation
+
+Run the OpenComp Updater from the application launcher and approve the desktop migration. It backs up old Niri and Waybar configuration, removes those desktop packages, installs KDE Plasma, and configures SDDM for the Plasma Wayland session. Personal documents are not removed. Reboot after the migration.
 
 ## After installation
 
