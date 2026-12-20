@@ -25,7 +25,7 @@ for script in "$ROOT_DIR/scripts/"* "$PROFILE/profiledef.sh"; do
 done
 awk '/^[[:space:]]*($|#)/ { next } $0 !~ /^[a-z0-9@._+-]+$/ { print "invalid package entry on line " NR ": " $0; bad=1 } seen[$0]++ { print "duplicate package on line " NR ": " $0; bad=1 } END { exit bad }' "$PACKAGES" || fail "package list validation failed"
 grep -q '^iso_name="opencomp-arch"$' "$PROFILE/profiledef.sh" || fail "unexpected ISO name"
-for package in niri waybar fuzzel foot sddm networkmanager xdg-desktop-portal-gnome xwayland-satellite gnome-keyring kdialog qt6-svg xdg-utils archinstall pciutils zram-generator python tk wine winetricks flatpak mesa-utils vulkan-tools libva-utils nvidia-open nvidia-utils nvidia-prime nvidia-settings; do grep -qx "$package" "$PACKAGES" || fail "required package missing: $package"; done
+for package in plasma-meta plasma-workspace plasma-desktop kwin plasma-nm plasma-pa powerdevil bluedevil konsole dolphin sddm networkmanager xdg-desktop-portal-kde kdialog qt6-svg xdg-utils archinstall pciutils zram-generator python tk wine winetricks flatpak mesa-utils vulkan-tools libva-utils nvidia-open nvidia-utils nvidia-prime nvidia-settings; do grep -qx "$package" "$PACKAGES" || fail "required package missing: $package"; done
 grep -q '4194304' "$ROOT_DIR/scripts/opencomp-installer" || fail "4 GiB memory floor missing"
 grep -q 'nvidia-open' "$ROOT_DIR/scripts/opencomp-driver-assistant" || fail "NVIDIA recommendation missing"
 grep -q 'opencomp-updater' "$ROOT_DIR/scripts/build-iso.sh" || fail "updater is not bundled in ISO"
@@ -35,7 +35,7 @@ grep -q 'opencomp-updater' "$ROOT_DIR/scripts/install-system.sh" || fail "update
 grep -q 'updater)' "$ROOT_DIR/scripts/opencomp-welcome" || fail "updater is missing from welcome menu"
 python3 -c "from pathlib import Path; [compile(p.read_text(), str(p), 'exec') for p in (Path('$ROOT_DIR/apps/opencomp_apps.py'), Path('$ROOT_DIR/apps/opencomp_bridge.py'))]" || fail "Python syntax check failed"
 python3 -c "import json; from pathlib import Path; json.loads(Path('$PROFILE/airootfs/home/opencomp/.config/waybar/config.jsonc').read_text())" || fail "Waybar configuration is invalid JSON"
-grep -Fq 'spawn-at-startup "waybar"' "$PROFILE/airootfs/home/opencomp/.config/niri/config.kdl" || fail "Waybar startup is missing"
-grep -Fq 'spawn-at-startup "mako"' "$PROFILE/airootfs/home/opencomp/.config/niri/config.kdl" || fail "notification service startup is missing"
-grep -Fq 'spawn-at-startup "opencomp-welcome"' "$PROFILE/airootfs/home/opencomp/.config/niri/config.kdl" || fail "OpenComp welcome startup is missing"
+grep -qx 'plasma-meta' "$PACKAGES" || fail "KDE Plasma desktop is missing"
+grep -qx 'xdg-desktop-portal-kde' "$PACKAGES" || fail "KDE desktop portal is missing"
+grep -q 'DisplayServer=wayland' "$ROOT_DIR/scripts/install-system.sh" || fail "Plasma Wayland is not configured"
 echo "OpenComp profile checks passed."
