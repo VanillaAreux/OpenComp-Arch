@@ -28,7 +28,6 @@ install -d "$TEMP_PROFILE/airootfs/etc/systemd/system/multi-user.target.wants" "
 ln -sfn /usr/lib/systemd/system/graphical.target "$TEMP_PROFILE/airootfs/etc/systemd/system/default.target"
 ln -sfn /usr/lib/systemd/system/sddm.service "$TEMP_PROFILE/airootfs/etc/systemd/system/graphical.target.wants/sddm.service"
 ln -sfn /usr/lib/systemd/system/NetworkManager.service "$TEMP_PROFILE/airootfs/etc/systemd/system/multi-user.target.wants/NetworkManager.service"
-ln -sfn /usr/lib/systemd/system/opencomp-live-user.service "$TEMP_PROFILE/airootfs/etc/systemd/system/multi-user.target.wants/opencomp-live-user.service"
 ln -sfn /usr/lib/systemd/system/getty@.service "$TEMP_PROFILE/airootfs/etc/systemd/system/getty@tty3.service"
 ln -sfn /usr/lib/systemd/system/opencomp-boot-report.service "$TEMP_PROFILE/airootfs/etc/systemd/system/multi-user.target.wants/opencomp-boot-report.service"
 # Never block boot waiting for NTP before the user can connect to Wi-Fi.
