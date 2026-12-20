@@ -28,7 +28,7 @@ This checks shell syntax, package list formatting, installer and branding files,
 sudo ./scripts/build-iso.sh
 ~~~
 
-The script builds the OCM Rust engine in release mode, copies the installed official Archiso releng profile to a temporary directory, overlays OpenComp defaults and branding, merges the OpenComp package additions (including archinstall), installs OCM and the desktop launchers, and invokes mkarchiso.
+The script builds the OCM Rust engine in release mode, copies the installed official Archiso releng profile to a temporary directory, overlays OpenComp Plasma defaults and branding, merges the project package additions (including archinstall and KDE Plasma), installs OCM and the desktop launchers, and invokes mkarchiso.
 
 The resulting ISO is written to out/. The working directory is .build/work/.
 
@@ -39,7 +39,7 @@ The GitHub Actions workflow .github/workflows/iso-build.yml can be started manua
 ## Test before sharing
 
 1. Boot the ISO in a UEFI virtual machine.
-2. Confirm the Plasma desktop, welcome screen, hardware report, and installer launcher appear.
+2. Confirm the KDE Plasma Wayland desktop, panel, welcome screen, hardware report, and installer launcher appear.
 3. Confirm the installer opens Archinstall and shows the expected disk list.
 4. Stop before confirming destructive disk changes in the VM; verify the install workflow only on a disposable virtual disk.
 5. Verify the installed system reaches Plasma after its first reboot.
