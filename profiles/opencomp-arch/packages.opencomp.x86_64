@@ -76,6 +76,11 @@ pipewire-alsa
 pipewire-pulse
 wireplumber
 mesa
+mesa-utils
+vulkan-tools
+libva-utils
+intel-media-driver
+libva-mesa-driver
 vulkan-intel
 vulkan-radeon
 git
