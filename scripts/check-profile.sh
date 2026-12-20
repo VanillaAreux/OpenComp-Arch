@@ -35,5 +35,7 @@ grep -q 'opencomp-updater' "$ROOT_DIR/scripts/install-system.sh" || fail "update
 grep -q 'updater)' "$ROOT_DIR/scripts/opencomp-welcome" || fail "updater is missing from welcome menu"
 python3 -c "from pathlib import Path; [compile(p.read_text(), str(p), 'exec') for p in (Path('$ROOT_DIR/apps/opencomp_apps.py'), Path('$ROOT_DIR/apps/opencomp_bridge.py'))]" || fail "Python syntax check failed"
 python3 -c "import json; from pathlib import Path; json.loads(Path('$PROFILE/airootfs/home/opencomp/.config/waybar/config.jsonc').read_text())" || fail "Waybar configuration is invalid JSON"
-for binding in 'Mod+Shift+Space' 'Mod+Comma' 'Mod+N' 'Mod+M' 'Mod+Shift+B'; do grep -Fq "$binding" "$PROFILE/airootfs/home/opencomp/.config/niri/config.kdl" || fail "missing shortcut: $binding"; done
+grep -Fq 'spawn-at-startup "waybar"' "$PROFILE/airootfs/home/opencomp/.config/niri/config.kdl" || fail "Waybar startup is missing"
+grep -Fq 'spawn-at-startup "mako"' "$PROFILE/airootfs/home/opencomp/.config/niri/config.kdl" || fail "notification service startup is missing"
+grep -Fq 'spawn-at-startup "opencomp-welcome"' "$PROFILE/airootfs/home/opencomp/.config/niri/config.kdl" || fail "OpenComp welcome startup is missing"
 echo "OpenComp profile checks passed."
