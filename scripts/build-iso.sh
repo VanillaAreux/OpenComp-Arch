@@ -14,7 +14,7 @@ echo "Building OpenComp Rust tools..."; (cd "$ROOT_DIR" && cargo build --release
 [[ -x "$ROOT_DIR/target/release/ocm" ]] || { echo "Error: OCM engine was not built." >&2; exit 1; }
 cp -a "$RELENG_PROFILE/." "$TEMP_PROFILE/"; install -m 0644 "$PROJECT_PROFILE/profiledef.sh" "$TEMP_PROFILE/profiledef.sh"
 # Wine is provided by Arch multilib; enable that repository in the ISO build profile.
-sed -i '/^#\\[multilib\\]/,/^#Include/s/^#//' "$TEMP_PROFILE/pacman.conf"
+sed -i '/^#\[multilib\]/,/^#Include/s/^#//' "$TEMP_PROFILE/pacman.conf"
 cat "$RELENG_PROFILE/packages.x86_64" "$PROJECT_PROFILE/packages.opencomp.x86_64" | awk 'NF && !/^#/ && !seen[$0]++ { print }' > "$TEMP_PROFILE/packages.x86_64"
 cp -a "$PROJECT_PROFILE/airootfs/." "$TEMP_PROFILE/airootfs/"
 # Never block boot waiting for NTP before the user can connect to Wi-Fi.
