@@ -64,6 +64,17 @@ nm-connection-editor
 xdg-utils
 pciutils
 usbutils
+cups
+cups-filters
+ipp-usb
+sane
+avahi
+nss-mdns
+fwupd
+acpid
+iio-sensor-proxy
+libinput
+v4l-utils
 parted
 btrfs-progs
 dosfstools
