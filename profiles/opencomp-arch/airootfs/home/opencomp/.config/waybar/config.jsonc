@@ -1,51 +1,53 @@
 {
   "layer": "top",
   "position": "top",
-  "height": 38,
-  "spacing": 7,
-  "margin-top": 6,
-  "margin-left": 8,
-  "margin-right": 8,
+  "height": 42,
+  "spacing": 5,
+  "margin-top": 7,
+  "margin-left": 10,
+  "margin-right": 10,
   "modules-left": ["custom/launcher", "niri/workspaces", "niri/window"],
   "modules-center": ["clock"],
   "modules-right": ["network", "bluetooth", "pulseaudio", "backlight", "battery", "tray"],
   "custom/launcher": {
-    "format": "  OPENCOMP  ",
+    "format": "  OPENCOMP  /  ",
     "tooltip": false,
-    "on-click": "fuzzel"
+    "on-click": "opencomp-app home",
+    "on-click-right": "fuzzel"
   },
   "niri/workspaces": {"format": "{index}", "disable-scroll": false},
-  "niri/window": {"format": "{title}", "max-length": 48},
+  "niri/window": {"format": "{title}", "max-length": 42, "separate-outputs": true},
   "clock": {
-    "format": "{:%a  %b %d   %I:%M %p}",
+    "format": "{:%a  %d %b   |   %I:%M %p}",
     "tooltip": true,
     "tooltip-format": "{:%A, %B %d, %Y}"
   },
   "network": {
-    "format-wifi": "Wi-Fi {signalStrength}%",
-    "format-ethernet": "Wired",
-    "format-disconnected": "Offline",
+    "format-wifi": "WIFI  {signalStrength}%",
+    "format-ethernet": "LAN",
+    "format-disconnected": "OFFLINE",
     "tooltip-format": "{ifname}: {ipaddr}",
     "on-click": "nm-connection-editor"
   },
   "bluetooth": {
-    "format": "BT {status}",
-    "format-disabled": "BT Off",
-    "format-connected": "BT {num_connections}",
+    "format": "BT  {status}",
+    "format-disabled": "BT  OFF",
+    "format-connected": "BT  {num_connections}",
     "on-click": "blueman-manager"
   },
   "pulseaudio": {
-    "format": "VOL {volume}%",
-    "format-muted": "Muted",
+    "format": "VOL  {volume}%",
+    "format-muted": "MUTED",
     "on-click": "pavucontrol",
     "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
     "scroll-step": 5
   },
-  "backlight": {"format": "Brightness {percent}%"},
+  "backlight": {"format": "LUMA  {percent}%"},
   "battery": {
-    "format": "BAT {capacity}%",
-    "format-charging": "Charging {capacity}%",
-    "states": {"warning": 25, "critical": 10}
+    "format": "BAT  {capacity}%",
+    "format-charging": "POWER  {capacity}%",
+    "states": {"warning": 25, "critical": 10},
+    "tooltip": true
   },
-  "tray": {"spacing": 8}
+  "tray": {"spacing": 9}
 }
