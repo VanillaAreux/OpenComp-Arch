@@ -185,12 +185,12 @@ class AppHub:
             return
         if not messagebox.askyesno("Start Android", "Start the Waydroid container and open its Android interface?"):
             return
-        if shutil.which("pkexec"):
-            self.terminal(["pkexec", "systemctl", "enable", "--now", "waydroid-container"])
-            self.terminal(["waydroid", "session", "start"])
-            self.terminal(["waydroid", "show-full-ui"])
+        if shutil.which("pkexec") and shutil.which("foot"):
+            init = "pkexec waydroid init && " if not pathlib.Path("/var/lib/waydroid/images/system.img").exists() else ""
+            command = init + "pkexec systemctl enable --now waydroid-container && (waydroid session start >/tmp/opencomp-waydroid-session.log 2>&1 &) && sleep 3 && waydroid show-full-ui"
+            subprocess.Popen(["foot", "-e", "sh", "-lc", command], start_new_session=True)
         else:
-            messagebox.showerror("Authorization unavailable", "pkexec is required to start the Waydroid system service.")
+            messagebox.showerror("Authorization unavailable", "Foot and pkexec are required to initialize and start the Waydroid system service.")
 
     def run(self):
         controls = ttk.Frame(self.root, padding=(26, 0, 26, 20))
