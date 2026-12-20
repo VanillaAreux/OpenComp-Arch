@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=OpenComp Bridge
+Comment=Run and manage applications from other platforms
+Exec=opencomp-bridge
+Icon=opencomp
+Terminal=false
+Categories=System;Utility;
