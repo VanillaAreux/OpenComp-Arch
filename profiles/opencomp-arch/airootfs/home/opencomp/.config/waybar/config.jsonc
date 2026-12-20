@@ -32,32 +32,32 @@
   },
   "network": {
     "format-wifi": " 󰤨  {signalStrength}% ",
-    "format-ethernet": " 󰈀  LAN ",
-    "format-disconnected": " 󰤭  ",
+    "format-ethernet": " LAN ",
+    "format-disconnected": " OFFLINE ",
     "tooltip-format": "{ifname}: {ipaddr}",
     "on-click": "nm-connection-editor"
   },
   "bluetooth": {
-    "format": " 󰂯 ",
-    "format-disabled": " 󰂲 ",
-    "format-off": " 󰂲 ",
-    "format-connected": " 󰂱 {num_connections} ",
+    "format": " BT ",
+    "format-disabled": " BT OFF ",
+    "format-off": " BT OFF ",
+    "format-connected": " BT {num_connections} ",
     "on-click": "blueman-manager"
   },
   "pulseaudio": {
-    "format": " 󰕾 {volume}% ",
-    "format-muted": " 󰖁 ",
+    "format": " VOL {volume}% ",
+    "format-muted": " MUTED ",
     "on-click": "pavucontrol",
     "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
     "scroll-step": 5
   },
   "backlight": {
-    "format": " 󰃟 {percent}% ",
+    "format": " BRI {percent}% ",
     "tooltip": true
   },
   "battery": {
-    "format": " 󰁹 {capacity}% ",
-    "format-charging": " 󰂄 {capacity}% ",
+    "format": " BAT {capacity}% ",
+    "format-charging": " CHG {capacity}% ",
     "states": {"warning": 25, "critical": 10},
     "tooltip": true
   },
