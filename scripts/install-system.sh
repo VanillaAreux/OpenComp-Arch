@@ -80,10 +80,10 @@ systemctl enable NetworkManager.service systemd-timesyncd.service bluetooth.serv
 if [[ -n "${SUDO_USER:-}" && "${SUDO_USER:-root}" != "root" ]] && command -v runuser >/dev/null 2>&1; then
   user_home="$(getent passwd "$SUDO_USER" | cut -d: -f6)"
   if [[ -n "$user_home" && -d "$user_home" ]]; then
-    install -d -o "$SUDO_USER" -g "$SUDO_USER" "$user_home/.config/niri" "$user_home/.config/waybar" "$user_home/.config/gtk-3.0" "$user_home/.config/gtk-4.0"
+    install -d -o "$SUDO_USER" -g "$(id -gn "$SUDO_USER")" "$user_home/.config/gtk-3.0" "$user_home/.config/gtk-4.0"
     install -m 0644 "$PROFILE/home/opencomp/.config/gtk-3.0/settings.ini" "$user_home/.config/gtk-3.0/settings.ini"
     install -m 0644 "$PROFILE/home/opencomp/.config/gtk-4.0/settings.ini" "$user_home/.config/gtk-4.0/settings.ini"
-    chown -R "$SUDO_USER:$(id -gn "$SUDO_USER")" "$user_home/.config/niri" "$user_home/.config/waybar" "$user_home/.config/gtk-3.0" "$user_home/.config/gtk-4.0"
+    chown -R "$SUDO_USER:$(id -gn "$SUDO_USER")" "$user_home/.config/gtk-3.0" "$user_home/.config/gtk-4.0"
   fi
 fi
 
