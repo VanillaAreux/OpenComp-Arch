@@ -20,7 +20,7 @@ BOOT_ENTRY_COUNT=0
 while IFS= read -r -d '' boot_entry; do
   sed -i -E '/^[[:space:]]*(options|APPEND)[[:space:]]/ { /(^|[[:space:]])rootdelay=/! s/$/ rootdelay=10/; }' "$boot_entry"
   BOOT_ENTRY_COUNT=$((BOOT_ENTRY_COUNT + 1))
-done < <(find "$TEMP_PROFILE" -type f \\\n  \\( -path '*/syslinux/*' -o -path '*/loader/entries/*' \\) \\\n  \\( -name '*.cfg' -o -name '*.conf' \\) -print0)
+done < <(find "$TEMP_PROFILE" -type f \( -path '*/syslinux/*' -o -path '*/loader/entries/*' \) \( -name '*.cfg' -o -name '*.conf' \) -print0)
 if [[ "$BOOT_ENTRY_COUNT" -eq 0 ]]; then
   echo "Error: no Archiso BIOS/UEFI boot entries were found to apply the USB startup delay." >&2
   exit 1
