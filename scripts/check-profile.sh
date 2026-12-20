@@ -18,7 +18,7 @@ required=(
  "$PROFILE/airootfs/usr/share/applications/opencomp-bridge.desktop"
  "$PROFILE/airootfs/etc/systemd/zram-generator.conf" "$PROFILE/airootfs/etc/systemd/system/opencomp-boot-report.service" "$PROFILE/airootfs/etc/systemd/system/opencomp-graphics-rescue.service" "$PROFILE/airootfs/etc/systemd/system/sddm.service.d/10-opencomp-rescue.conf"
  "$PROFILE/airootfs/etc/xdg/kdeglobals"
- "$PROFILE/airootfs/etc/xdg/plasma-org.kde.plasma.desktop-appletsrc"
+ "$PROFILE/airootfs/etc/xdg/plasma-org.kde.plasma.desktop-appletsrc" "$PROFILE/airootfs/etc/sddm.conf.d/opencomp-autologin.conf"
 )
 for path in "${required[@]}"; do [[ -f "$path" ]] || fail "missing required file: $path"; done
 for script in "$ROOT_DIR/scripts/"* "$PROFILE/profiledef.sh"; do
@@ -42,4 +42,5 @@ grep -q 'DisplayServer=wayland' "$ROOT_DIR/scripts/install-system.sh" || fail "P
 grep -q 'plasma-meta' "$ROOT_DIR/scripts/opencomp-updater" || fail "updater does not install Plasma"
 python3 -c "from pathlib import Path; [compile(p.read_text(), str(p), 'exec') for p in (Path('$ROOT_DIR/apps/opencomp_apps.py'), Path('$ROOT_DIR/apps/opencomp_bridge.py'))]" || fail "Python syntax check failed"
 grep -q 'Plasma' "$ROOT_DIR/scripts/opencomp-welcome" || fail "welcome screen does not identify Plasma"
+grep -qx "Session=plasmawayland.desktop" "$PROFILE/airootfs/etc/sddm.conf.d/opencomp-autologin.conf" || fail "live SDDM autologin is not set to Plasma Wayland"
 echo "OpenComp Plasma-only profile checks passed."
