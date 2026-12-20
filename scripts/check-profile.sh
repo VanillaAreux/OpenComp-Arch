@@ -13,6 +13,8 @@ grep -q 'linux-firmware' "$ROOT_DIR/scripts/opencomp-driver-assistant" || fail "
 grep -q 'nvidia-open' "$ROOT_DIR/scripts/opencomp-driver-assistant" || fail "NVIDIA recommendation missing"
 grep -q 'opencomp-driver-assistant' "$ROOT_DIR/scripts/opencomp-welcome" || fail "driver assistant missing from welcome menu"
 python3 -c "from pathlib import Path; [compile(p.read_text(), str(p), 'exec') for p in (Path('$ROOT_DIR/apps/opencomp_apps.py'), Path('$ROOT_DIR/apps/opencomp_bridge.py'))]" || fail "OpenComp app syntax check failed"
+python3 -c "import json; from pathlib import Path; json.loads(Path('$PROFILE/airootfs/home/opencomp/.config/waybar/config.jsonc').read_text())" || fail "Waybar configuration is not valid JSON"
+for binding in 'Mod+Shift+Space' 'Mod+Comma' 'Mod+N' 'Mod+M' 'Mod+Shift+B'; do grep -Fq "$binding" "$PROFILE/airootfs/home/opencomp/.config/niri/config.kdl" || fail "missing OpenComp shortcut: $binding"; done
 for app in home settings store monitor notes; do grep -q "opencomp-app $app" "$PROFILE/airootfs/usr/share/applications/opencomp-$app.desktop" || fail "missing OpenComp $app launcher"; done
 grep -q 'opencomp-bridge' "$PROFILE/airootfs/usr/share/applications/opencomp-bridge.desktop" || fail "missing Bridge launcher"
 for app in home settings store monitor notes; do grep -q "$app)" "$ROOT_DIR/scripts/opencomp-welcome" || fail "missing $app route in welcome"; done
