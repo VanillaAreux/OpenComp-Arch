@@ -58,6 +58,7 @@ for mime in application/x-ms-dos-executable application/x-msi application/vnd.an
 done
 install -D -m 0755 "$ROOT_DIR/scripts/opencomp-app" /usr/local/bin/opencomp-app
 install -D -m 0755 "$ROOT_DIR/scripts/opencomp-bridge" /usr/local/bin/opencomp-bridge
+install -D -m 0755 "$ROOT_DIR/scripts/opencomp-updater" /usr/local/bin/opencomp-updater
 
 echo "Building the OCM Rust application..."
 (cd "$ROOT_DIR" && cargo build --release -p ocm)
