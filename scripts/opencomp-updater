@@ -6,7 +6,7 @@ notify(){ command -v kdialog >/dev/null 2>&1 && kdialog --title "$TITLE" --msgbo
 fail(){ notify "Update failed: $1"; exit 1; }
 if [[ "${1:-}" != '--apply' ]]; then
   command -v kdialog >/dev/null 2>&1 || { echo 'Use opencomp-updater --apply as root.'; exit 1; }
-  kdialog --title "$TITLE" --yes-label 'Update' --no-label 'Cancel' --yesno 'Check GitHub for the latest OpenComp revision, update Arch packages, and refresh OpenComp apps and tools? Your personal Niri and Waybar settings will be backed up and preserved.' || exit 0
+  kdialog --title "$TITLE" --yes-label 'Update' --no-label 'Cancel' --yesno 'Update OpenComp, install KDE Plasma, and remove the obsolete Niri and Waybar desktop components? Existing personal documents are not touched. Old desktop configuration will be backed up first.' || exit 0
   command -v pkexec >/dev/null 2>&1 || { kdialog --error 'PolicyKit is not installed.'; exit 1; }
   exec pkexec "$0" --apply
 fi
@@ -22,22 +22,39 @@ curl -fL --retry 3 --max-time 180 "https://codeload.github.com/$REPO/tar.gz/refs
 mkdir "$WORK/source"; tar -xzf "$WORK/source.tar.gz" -C "$WORK/source" --strip-components=1 || fail 'Could not unpack update.'
 SRC="$WORK/source"; [[ -f "$SRC/apps/opencomp_apps.py" && -f "$SRC/scripts/opencomp-app" ]] || fail 'Downloaded source is incomplete.'
 BACKUP="/var/backups/opencomp/$(date +%Y%m%d-%H%M%S)"; install -d -m 0700 "$BACKUP"
-for home in /home/*; do [[ -d "$home/.config" ]] || continue; user=$(basename "$home"); for cfg in niri waybar gtk-3.0 gtk-4.0 qt6ct opencomp; do [[ -e "$home/.config/$cfg" ]] && tar -czf "$BACKUP/$user-$cfg.tar.gz" -C "$home/.config" "$cfg"; done; done
+for home in /home/*; do
+  [[ -d "$home/.config" ]] || continue
+  user=$(basename "$home")
+  for cfg in niri waybar; do
+    [[ -e "$home/.config/$cfg" ]] || continue
+    tar -czf "$BACKUP/$user-$cfg.tar.gz" -C "$home/.config" "$cfg" || fail "Could not back up $user's $cfg settings."
+    rm -rf -- "$home/.config/$cfg"
+  done
+done
 cp -a /etc/pacman.conf "$BACKUP/pacman.conf"
-pacman -Syu --needed --noconfirm base-devel cargo python tk curl linux-firmware sof-firmware mesa mesa-utils vulkan-tools libva-utils intel-media-driver libva-mesa-driver vulkan-intel vulkan-radeon networkmanager network-manager-applet iwd bluez bluez-utils blueman cups cups-filters ipp-usb sane avahi nss-mdns fwupd acpid iio-sensor-proxy libinput v4l-utils power-profiles-daemon thermald xdg-desktop-portal xdg-desktop-portal-gtk xdg-desktop-portal-gnome xwayland-satellite gnome-keyring || fail 'Arch package update failed. Check mirrors and internet access.'
-install -d /usr/share/opencomp /usr/local/bin /usr/share/icons/hicolor/scalable/apps /usr/share/pixmaps /usr/share/applications
+sed -i '/^#\[multilib\]/,/^#Include/s/^#//' /etc/pacman.conf
+pacman -Syu --needed --noconfirm plasma-meta plasma-workspace plasma-desktop kwin plasma-nm plasma-pa powerdevil bluedevil plasma-systemmonitor plasma-disks partitionmanager spectacle gwenview okular kcalc konsole dolphin ark kate sddm sddm-kcm kde-gtk-config breeze-gtk xdg-desktop-portal-kde qt6-wayland qt6-svg networkmanager network-manager-applet iwd bluez bluez-utils blueman cups cups-filters ipp-usb sane avahi nss-mdns fwupd acpid iio-sensor-proxy libinput v4l-utils power-profiles-daemon thermald xdg-desktop-portal xdg-desktop-portal-gtk gnome-keyring wireplumber pipewire pipewire-alsa pipewire-pulse mesa mesa-utils vulkan-tools libva-utils intel-media-driver libva-mesa-driver vulkan-intel vulkan-radeon nvidia-open nvidia-utils nvidia-prime nvidia-settings base-devel cargo python tk curl linux-firmware sof-firmware wine winetricks flatpak shared-mime-info desktop-file-utils || fail 'Arch package update failed. Check mirrors and internet access.'
+if pacman -Qq niri >/dev/null 2>&1 || pacman -Qq waybar >/dev/null 2>&1; then
+  pacman -Rns --noconfirm niri waybar || fail 'Could not remove obsolete Niri/Waybar packages.'
+fi
+install -d /usr/share/opencomp /usr/local/bin /usr/share/icons/hicolor/scalable/apps /usr/share/pixmaps /usr/share/applications /etc/sddm.conf.d
 install -m 0644 "$SRC/apps/opencomp_apps.py" /usr/share/opencomp/opencomp_apps.py
 install -m 0644 "$SRC/apps/opencomp_bridge.py" /usr/share/opencomp/opencomp_bridge.py
 for pair in 'opencomp-app:opencomp-app' 'opencomp-bridge:opencomp-bridge' 'opencomp-welcome:opencomp-welcome' 'opencomp-installer:opencomp-installer' 'opencomp-hardware-report:opencomp-hardware-report' 'opencomp-driver-assistant:opencomp-driver-assistant' 'ocm-manager:opencomp-ocm-manager' 'opencomp-updater:opencomp-updater'; do src=${pair%%:*}; dst=${pair##*:}; [[ -f "$SRC/scripts/$src" ]] && install -m 0755 "$SRC/scripts/$src" "/usr/local/bin/$dst"; done
 install -m 0644 "$SRC/assets/branding/opencomp-symbol.svg" /usr/share/icons/hicolor/scalable/apps/opencomp.svg
 install -m 0644 "$SRC/assets/branding/opencomp-symbol.svg" /usr/share/pixmaps/opencomp.svg
 find "$SRC/profiles/opencomp-arch/airootfs/usr/share/applications" -maxdepth 1 -type f -name 'opencomp-*.desktop' -exec install -m 0644 {} /usr/share/applications/ \;
+for f in "$SRC/profiles/opencomp-arch/airootfs/usr/share/color-schemes/OpenComp-Ember.colors" "$SRC/profiles/opencomp-arch/airootfs/etc/xdg/kdeglobals" "$SRC/profiles/opencomp-arch/airootfs/etc/xdg/plasma-org.kde.plasma.desktop-appletsrc"; do
+  case "$f" in *OpenComp-Ember.colors) install -D -m 0644 "$f" /usr/share/color-schemes/OpenComp-Ember.colors;; *kdeglobals) install -D -m 0644 "$f" /etc/xdg/kdeglobals;; *appletsrc) install -D -m 0644 "$f" /etc/xdg/plasma-org.kde.plasma.desktop-appletsrc;; esac
+done
+cat > /etc/sddm.conf.d/10-opencomp-plasma.conf <<'SDDM'
+[General]
+DisplayServer=wayland
+SDDM
 (cd "$SRC" && cargo build --release -p ocm) || fail 'OCM build failed.'
 install -m 0755 "$SRC/target/release/ocm" /usr/bin/ocm
-# Preserve personal settings; place updated defaults beside them for review.
-PROFILE="$SRC/profiles/opencomp-arch/airootfs"
-for spec in 'niri:home/opencomp/.config/niri/config.kdl' 'waybar:home/opencomp/.config/waybar/config.jsonc' 'waybar:home/opencomp/.config/waybar/style.css'; do dest=${spec%%:*}; rel=${spec#*:}; for home in /home/*; do [[ -d "$home/.config/$dest" ]] || continue; file=$(basename "$rel"); install -m 0644 "$PROFILE/$rel" "$home/.config/$dest/$file.opencomp-new"; chown "$(stat -c %u:%g "$home")" "$home/.config/$dest/$file.opencomp-new"; done; done
-install -d /var/lib/opencomp; printf '%s\n' "$REV" > /var/lib/opencomp/revision; printf '%s\n' "$BACKUP" > /var/lib/opencomp/last-backup
-systemctl enable NetworkManager.service bluetooth.service cups.service avahi-daemon.service acpid.service power-profiles-daemon.service 2>/dev/null || true
+install -D -m 0755 "$SRC/scripts/ocm-manager" /usr/local/bin/opencomp-ocm-manager
+systemctl enable NetworkManager.service bluetooth.service sddm.service power-profiles-daemon.service 2>/dev/null || true
 command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database /usr/share/applications || true
-notify "OpenComp updated to ${REV:0:12}. Your settings were preserved. Updated default configs are saved with .opencomp-new suffixes. Backup: $BACKUP. Reboot after kernel, firmware, or graphics updates."
+install -d /var/lib/opencomp; printf '%s\n' "$REV" > /var/lib/opencomp/revision; printf '%s\n' "$BACKUP" > /var/lib/opencomp/last-backup
+notify "OpenComp updated to ${REV:0:12}. KDE Plasma is installed and selected by SDDM. Niri and Waybar packages/configuration were removed after backup. Backup: $BACKUP. Reboot to enter Plasma."
