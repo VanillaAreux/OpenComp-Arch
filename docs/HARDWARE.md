@@ -28,7 +28,7 @@ A dedicated GPU is not required for the desktop.
 
 ## Hardware detection and drivers
 
-OpenComp includes **Driver Assistant** in the application launcher. It reads PCI and USB hardware information, shows detected graphics and network adapters, and proposes conservative firmware and graphics packages.
+OpenComp includes **Driver Assistant** and **OpenComp Updater** in the application launcher. The updater refreshes Arch packages and OpenComp components, backs up personal settings, and places refreshed Niri/Waybar defaults beside existing files instead of overwriting them. It reads PCI and USB hardware information, shows detected graphics and network adapters, and proposes conservative firmware and graphics packages.
 
 - Intel graphics: Mesa, Vulkan Intel, and Intel media acceleration.
 - AMD graphics: Mesa, Vulkan Radeon, and Mesa video acceleration.
