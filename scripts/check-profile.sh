@@ -43,4 +43,8 @@ grep -q 'plasma-meta' "$ROOT_DIR/scripts/opencomp-updater" || fail "updater does
 python3 -c "from pathlib import Path; [compile(p.read_text(), str(p), 'exec') for p in (Path('$ROOT_DIR/apps/opencomp_apps.py'), Path('$ROOT_DIR/apps/opencomp_bridge.py'))]" || fail "Python syntax check failed"
 grep -q 'Plasma' "$ROOT_DIR/scripts/opencomp-welcome" || fail "welcome screen does not identify Plasma"
 grep -qx "Session=plasma.desktop" "$PROFILE/airootfs/etc/sddm.conf.d/opencomp-autologin.conf" || fail "live SDDM autologin does not use the current Arch Plasma Wayland session name"
+grep -qx "DisplayServer=wayland" "$PROFILE/airootfs/etc/sddm.conf.d/opencomp-autologin.conf" || fail "live SDDM greeter is not configured for Wayland"
+grep -q '^ExecStart=-/usr/local/bin/opencomp-boot-report
+echo "OpenComp Plasma-only profile checks passed."
+ "$PROFILE/airootfs/etc/systemd/system/opencomp-boot-report.service" || fail "boot diagnostics must not block the live desktop"
 echo "OpenComp Plasma-only profile checks passed."
