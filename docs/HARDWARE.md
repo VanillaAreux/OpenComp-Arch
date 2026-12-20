@@ -32,7 +32,8 @@ OpenComp includes **Driver Assistant** and **OpenComp Updater** in the applicati
 
 - Intel graphics: Mesa, Vulkan Intel, and Intel media acceleration.
 - AMD graphics: Mesa, Vulkan Radeon, and Mesa video acceleration.
-- NVIDIA Turing-generation and newer: the Arch open-kernel-module driver where detected.
+- NVIDIA Turing-generation and newer (including GeForce GTX 1650): `nvidia-open`, `nvidia-utils`, and PRIME utilities are included in the live image. The GTX 16-series is supported by the open kernel-module driver.
+- Older NVIDIA GPUs: Nouveau remains the safer generic fallback in the live environment; Driver Assistant does not install a guessed legacy proprietary driver.
 - Wi-Fi and Ethernet: standard Linux firmware and NetworkManager, with chipset-specific notes where recognizable.
 
 The assistant asks before installing packages and does not remove existing drivers or change boot settings. It intentionally avoids guessing at older NVIDIA, Broadcom, or unknown vendor-specific drivers. A network connection is required to download packages.
@@ -41,6 +42,6 @@ Driver detection is a starting point, not a guarantee that every device works. R
 
 ## Hardware support status
 
-OpenComp is in early development. The project does not yet claim comprehensive suspend/resume, battery-life, fan-control, HDMI, webcam, Wi-Fi, Bluetooth, audio, hybrid-graphics, or peripheral certification across all computers. Test the live environment before installing and report hardware issues with the output of `lspci -nnk` and `lsusb`.
+OpenComp is in early development. The project does not yet claim comprehensive suspend/resume, battery-life, fan-control, HDMI, webcam, Wi-Fi, Bluetooth, audio, hybrid-graphics, or peripheral certification across all computers. NVIDIA driver inclusion improves support for Turing-and-newer cards but does not guarantee that every firmware, laptop mux, external display, or hybrid-graphics setup works. Test the live environment before installing and report hardware issues with the output of `lspci -nnk` and `lsusb`.
 
 See [INSTALLING.md](INSTALLING.md) before installing. The installer does not choose or erase a disk automatically.
