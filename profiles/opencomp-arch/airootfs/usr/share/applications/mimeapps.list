@@ -1,0 +1,7 @@
+[Default Applications]
+application/x-ms-dos-executable=opencomp-bridge.desktop;
+application/x-msi=opencomp-bridge.desktop;
+application/vnd.android.package-archive=opencomp-bridge.desktop;
+application/vnd.flatpak.ref=opencomp-bridge.desktop;
+application/vnd.appimage=opencomp-bridge.desktop;
+application/x-apple-diskimage=opencomp-bridge.desktop;
