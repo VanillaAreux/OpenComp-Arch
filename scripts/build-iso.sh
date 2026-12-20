@@ -17,9 +17,9 @@ cp -a "$RELENG_PROFILE/." "$TEMP_PROFILE/"; install -m 0644 "$PROJECT_PROFILE/pr
 sed -i '/^#\[multilib\]/,/^#Include/s/^#//' "$TEMP_PROFILE/pacman.conf"
 cat "$RELENG_PROFILE/packages.x86_64" "$PROJECT_PROFILE/packages.opencomp.x86_64" | awk 'NF && !/^#/ && !seen[$0]++ { print }' > "$TEMP_PROFILE/packages.x86_64"
 cp -a "$PROJECT_PROFILE/airootfs/." "$TEMP_PROFILE/airootfs/"
-# Register OpenComp installer file types in the live image before it is packed.
-chroot "$TEMP_PROFILE/airootfs" /usr/bin/update-mime-database /usr/share/mime
-chroot "$TEMP_PROFILE/airootfs" /usr/bin/update-desktop-database /usr/share/applications
+# The airootfs overlay is copied before pacstrap installs packages. The
+# shared-mime-info and desktop-file-utils package hooks register these files
+# after installation, so do not run their tools inside the pre-package overlay.
 # Never block boot waiting for NTP before the user can connect to Wi-Fi.
 install -d "$TEMP_PROFILE/airootfs/etc/systemd/system/multi-user.target.wants"
 ln -sfn /dev/null "$TEMP_PROFILE/airootfs/etc/systemd/system/systemd-time-wait-sync.service"
