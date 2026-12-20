@@ -34,8 +34,12 @@ done
 cp -a /etc/pacman.conf "$BACKUP/pacman.conf"
 sed -i '/^#\[multilib\]/,/^#Include/s/^#//' /etc/pacman.conf
 pacman -Syu --needed --noconfirm plasma-meta plasma-workspace plasma-desktop kwin plasma-nm plasma-pa powerdevil bluedevil plasma-systemmonitor plasma-disks partitionmanager spectacle gwenview okular kcalc konsole dolphin ark kate sddm sddm-kcm kde-gtk-config breeze-gtk xdg-desktop-portal-kde qt6-wayland qt6-svg networkmanager network-manager-applet iwd bluez bluez-utils blueman cups cups-filters ipp-usb sane avahi nss-mdns fwupd acpid iio-sensor-proxy libinput v4l-utils power-profiles-daemon thermald xdg-desktop-portal xdg-desktop-portal-gtk gnome-keyring wireplumber pipewire pipewire-alsa pipewire-pulse mesa mesa-utils vulkan-tools libva-utils intel-media-driver libva-mesa-driver vulkan-intel vulkan-radeon nvidia-open nvidia-utils nvidia-prime nvidia-settings base-devel cargo python tk curl linux-firmware sof-firmware wine winetricks flatpak shared-mime-info desktop-file-utils || fail 'Arch package update failed. Check mirrors and internet access.'
-if pacman -Qq niri >/dev/null 2>&1 || pacman -Qq waybar >/dev/null 2>&1; then
-  pacman -Rns --noconfirm niri waybar || fail 'Could not remove obsolete Niri/Waybar packages.'
+legacy_desktop=()
+for package in niri waybar; do
+  if pacman -Qq "$package" >/dev/null 2>&1; then legacy_desktop+=("$package"); fi
+done
+if ((${#legacy_desktop[@]})); then
+  pacman -Rns --noconfirm "${legacy_desktop[@]}" || fail 'Could not remove obsolete Niri/Waybar packages.'
 fi
 install -d /usr/share/opencomp /usr/local/bin /usr/share/icons/hicolor/scalable/apps /usr/share/pixmaps /usr/share/applications /etc/sddm.conf.d
 install -m 0644 "$SRC/apps/opencomp_apps.py" /usr/share/opencomp/opencomp_apps.py
