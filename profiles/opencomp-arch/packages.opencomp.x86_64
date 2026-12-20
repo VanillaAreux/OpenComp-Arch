@@ -13,6 +13,8 @@ iwd
 plasma-meta
 plasma-workspace
 plasma-desktop
+plasma-workspace-wallpapers
+systemsettings
 kwin
 plasma-nm
 plasma-pa
