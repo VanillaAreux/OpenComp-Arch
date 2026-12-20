@@ -1,6 +1,6 @@
 # Installing OpenComp Arch
 
-OpenComp is an installable Arch-based system with a Niri Wayland desktop. The initial installer is the official Archinstall guided installer, launched from an OpenComp-branded preflight screen.
+OpenComp is an installable Arch-based system with a KDE Plasma Wayland desktop. The initial installer is the official Archinstall guided installer, launched from an OpenComp-branded preflight screen.
 
 ## Before you begin
 
@@ -19,7 +19,7 @@ OpenComp is an installable Arch-based system with a Niri Wayland desktop. The in
 3. Open **Welcome to OpenComp** and choose **Install OpenComp**, or launch **OpenComp Installer** from the application launcher.
 4. Review the hardware report and detected disks.
 5. The guided Archinstall interface opens in a terminal. Complete its keyboard, mirror, disk, bootloader, user, and profile steps.
-6. Choose a minimal/base profile rather than installing a second desktop environment. Choose **SDDM** if prompted. Niri is installed by the OpenComp setup script after the base system boots.
+6. Choose a minimal/base profile rather than installing a second desktop environment. Choose **SDDM** if prompted. KDE Plasma is installed by the OpenComp setup script after the base system boots.
 7. Choose a Linux kernel and make a user account with administrator privileges.
 8. Review the final installation summary before confirming disk changes.
 
@@ -35,13 +35,12 @@ cd OpenComp-Arch
 sudo ./scripts/install-system.sh
 ~~~
 
-This installs Niri, Waybar, Fuzzel, Foot, Mako, OCM, common laptop services, and a curated app suite including a file manager, browser, text editors, image and video viewers, PDF viewer, archive manager, calculator, calendar, clocks, disk tools, system monitor, audio controls, and Bluetooth manager. It also applies the coordinated dark GTK/Qt theme and Papirus icon set. Reboot and choose **Niri** from the SDDM session selector.
+This installs KDE Plasma, the OpenComp Ember desktop integration, OCM, common laptop services, and a curated app suite including a file manager, browser, text editors, image and video viewers, PDF viewer, archive manager, calculator, calendar, clocks, disk tools, system monitor, audio controls, and Bluetooth manager. It also applies the coordinated dark GTK/Qt theme and Papirus icon set. Reboot and choose **Plasma (Wayland)** from the SDDM session selector.
 
 ## After installation
 
-- Use Super+Space to open Fuzzel.
-- Use Super+Enter to open Foot.
-- Use Super+H/J/K/L or the arrow keys to navigate columns and windows.
+- Use the Plasma application launcher to open apps.
+- Open **System Settings** to customize the desktop, display, input, and power behavior.
 - Open **OpenComp Driver Assistant** to review hardware and driver recommendations.
 - Open **OpenComp Module Manager** to inspect and apply .ocm bundles.
 - Keep the system updated with `sudo pacman -Syu`.
