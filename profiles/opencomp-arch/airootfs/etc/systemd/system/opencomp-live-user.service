@@ -1,0 +1,11 @@
+[Unit]
+Description=Initialize the disposable OpenComp live-session account
+Before=display-manager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/bash -c 'printf "opencomp:opencomp\\n" | /usr/bin/chpasswd'
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
