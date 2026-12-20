@@ -38,9 +38,9 @@ cd OpenComp-Arch
 sudo ./scripts/install-system.sh
 ~~~
 
-This installs the Niri desktop, Waybar, Fuzzel, Foot, Mako, OCM, and the original OpenComp application suite:
+This installs the Niri desktop, Waybar, Fuzzel, Foot, Mako, OCM, OpenComp Updater, and the original OpenComp application suite:
 
-- **Home** is the Ember workspace dashboard with quick access to system tools and apps.
+- **Updater** checks the latest OpenComp main revision, updates Arch packages and OpenComp components, backs up desktop settings, and saves refreshed Niri/Waybar defaults as `.opencomp-new` files rather than overwriting personal configurations.\n- **Home** is the Ember workspace dashboard with quick access to system tools and apps.
 - **Settings** controls the GTK dark/light preference and opens device, driver, and module tools.
 - **Store** searches configured Arch repositories and starts an explicitly authorized package transaction.
 - **Monitor** refreshes CPU, memory, storage, and uptime readings.
