@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
 # OpenComp Arch profile overlay for the official Archiso releng profile.
-# Boot files and other upstream support assets are copied from releng at build time.
 BUILD_EPOCH="${SOURCE_DATE_EPOCH:-$(date +%s)}"
 iso_name="opencomp-arch"
 iso_label="OPENCOMP_$(date --date="@$BUILD_EPOCH" +%Y%m)"
 iso_publisher="OpenComp Project"
-iso_application="OpenComp Arch Installable Development Environment"
+iso_application="OpenComp Arch KDE Plasma Installable Environment"
 iso_version="$(date --date="@$BUILD_EPOCH" +%Y.%m.%d)"
 install_dir="arch"
 bootmodes=('bios.syslinux' 'uefi.systemd-boot')
@@ -37,9 +36,4 @@ file_permissions=(
   ["/home/opencomp/.config/gtk-4.0/settings.ini"]="1000:1000:644"
   ["/home/opencomp/.config/qt6ct"]="1000:1000:755"
   ["/home/opencomp/.config/qt6ct/qt6ct.conf"]="1000:1000:644"
-  ["/home/opencomp/.config/niri"]="1000:1000:755"
-  ["/home/opencomp/.config/niri/config.kdl"]="1000:1000:644"
-  ["/home/opencomp/.config/waybar"]="1000:1000:755"
-  ["/home/opencomp/.config/waybar/config.jsonc"]="1000:1000:644"
-  ["/home/opencomp/.config/waybar/style.css"]="1000:1000:644"
 )
