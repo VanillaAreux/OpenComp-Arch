@@ -40,13 +40,14 @@ sudo ./scripts/install-system.sh
 
 This installs KDE Plasma, the OpenComp Ember desktop integration, OCM, OpenComp Updater, and the original OpenComp application suite:
 
-- **Updater** checks the latest OpenComp main revision, updates Arch packages and OpenComp components, backs up desktop settings, and saves refreshed Niri/Waybar defaults as `.opencomp-new` files rather than overwriting personal configurations.\n- **Home** is the Ember workspace dashboard with quick access to system tools and apps.
+- **Updater** installs and maintains Plasma, removes obsolete Niri/Waybar components from older installations after backing up their configuration, updates Arch packages, and refreshes OpenComp apps and tools.
+- **Home** is the Ember workspace dashboard with quick access to system tools and apps.
 - **Settings** controls the GTK dark/light preference and opens device, driver, and module tools.
 - **Store** searches configured Arch repositories and starts an explicitly authorized package transaction.
 - **Monitor** refreshes CPU, memory, storage, and uptime readings.
 - **Notes** edits local Markdown notes in `Documents/OpenComp Notes`.
 - **App Hub** routes supported Windows, Android, and Linux installer files to their available runtimes. macOS support is an experimental information-only path, not a working general-purpose app runner.
 
-The desktop uses KDE Plasma with graphite surfaces and Ember-orange accents. Plasma provides the panel, application launcher, window management, system settings, notifications, and desktop effects. OpenComp apps appear in the application launcher.
+The desktop uses KDE Plasma on Wayland with graphite surfaces and Ember-orange accents. Plasma provides the panel, application launcher, window management, system settings, notifications, and desktop effects. OpenComp apps appear in the application launcher.
 
-A curated set of upstream apps is also included: Firefox, Dolphin, Kate, Loupe, MPV, Evince, File Roller, Calculator, Calendar, Clocks, Disk Utility, System Monitor, audio controls, and Bluetooth management. GTK and Qt applications receive coordinated dark styling, Papirus icons, and the OpenComp Ember accent. See [docs/INSTALLING.md](docs/INSTALLING.md).
+A curated set of upstream apps is also included: Firefox, Dolphin, Kate, Loupe, MPV, Okular, Ark, Calculator, audio controls, and Bluetooth management. GTK and Qt applications receive coordinated dark styling, Papirus icons, and the OpenComp Ember accent. See [docs/INSTALLING.md](docs/INSTALLING.md).
