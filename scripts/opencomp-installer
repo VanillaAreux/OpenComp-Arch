@@ -51,7 +51,7 @@ git clone https://github.com/VanillaAreux/OpenComp-Arch.git
 cd OpenComp-Arch
 sudo ./scripts/install-system.sh
 
-That installs the Niri desktop, OpenComp branding, OCM, and laptop support packages.
+That installs KDE Plasma (Wayland), OpenComp branding, OCM, and laptop support packages.
 
 Remove the USB drive before booting the installed system."
 else
