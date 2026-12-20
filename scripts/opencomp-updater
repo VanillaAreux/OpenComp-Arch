@@ -24,7 +24,7 @@ SRC="$WORK/source"; [[ -f "$SRC/apps/opencomp_apps.py" && -f "$SRC/scripts/openc
 BACKUP="/var/backups/opencomp/$(date +%Y%m%d-%H%M%S)"; install -d -m 0700 "$BACKUP"
 for home in /home/*; do [[ -d "$home/.config" ]] || continue; user=$(basename "$home"); for cfg in niri waybar gtk-3.0 gtk-4.0 qt6ct opencomp; do [[ -e "$home/.config/$cfg" ]] && tar -czf "$BACKUP/$user-$cfg.tar.gz" -C "$home/.config" "$cfg"; done; done
 cp -a /etc/pacman.conf "$BACKUP/pacman.conf"
-pacman -Syu --needed --noconfirm base-devel cargo python tk curl linux-firmware sof-firmware mesa mesa-utils vulkan-tools libva-utils intel-media-driver libva-mesa-driver vulkan-intel vulkan-radeon networkmanager network-manager-applet iwd bluez bluez-utils blueman power-profiles-daemon thermald xdg-desktop-portal xdg-desktop-portal-gtk xdg-desktop-portal-gnome xwayland-satellite gnome-keyring || fail 'Arch package update failed. Check mirrors and internet access.'
+pacman -Syu --needed --noconfirm base-devel cargo python tk curl linux-firmware sof-firmware mesa mesa-utils vulkan-tools libva-utils intel-media-driver libva-mesa-driver vulkan-intel vulkan-radeon networkmanager network-manager-applet iwd bluez bluez-utils blueman cups cups-filters ipp-usb sane avahi nss-mdns fwupd acpid iio-sensor-proxy libinput v4l-utils power-profiles-daemon thermald xdg-desktop-portal xdg-desktop-portal-gtk xdg-desktop-portal-gnome xwayland-satellite gnome-keyring || fail 'Arch package update failed. Check mirrors and internet access.'
 install -d /usr/share/opencomp /usr/local/bin /usr/share/icons/hicolor/scalable/apps /usr/share/pixmaps /usr/share/applications
 install -m 0644 "$SRC/apps/opencomp_apps.py" /usr/share/opencomp/opencomp_apps.py
 install -m 0644 "$SRC/apps/opencomp_bridge.py" /usr/share/opencomp/opencomp_bridge.py
@@ -38,6 +38,6 @@ install -m 0755 "$SRC/target/release/ocm" /usr/bin/ocm
 PROFILE="$SRC/profiles/opencomp-arch/airootfs"
 for spec in 'niri:home/opencomp/.config/niri/config.kdl' 'waybar:home/opencomp/.config/waybar/config.jsonc' 'waybar:home/opencomp/.config/waybar/style.css'; do dest=${spec%%:*}; rel=${spec#*:}; for home in /home/*; do [[ -d "$home/.config/$dest" ]] || continue; file=$(basename "$rel"); install -m 0644 "$PROFILE/$rel" "$home/.config/$dest/$file.opencomp-new"; chown "$(stat -c %u:%g "$home")" "$home/.config/$dest/$file.opencomp-new"; done; done
 install -d /var/lib/opencomp; printf '%s\n' "$REV" > /var/lib/opencomp/revision; printf '%s\n' "$BACKUP" > /var/lib/opencomp/last-backup
-systemctl enable NetworkManager.service bluetooth.service power-profiles-daemon.service 2>/dev/null || true
+systemctl enable NetworkManager.service bluetooth.service cups.service avahi-daemon.service acpid.service power-profiles-daemon.service 2>/dev/null || true
 command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database /usr/share/applications || true
 notify "OpenComp updated to ${REV:0:12}. Your settings were preserved. Updated default configs are saved with .opencomp-new suffixes. Backup: $BACKUP. Reboot after kernel, firmware, or graphics updates."
