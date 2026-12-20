@@ -17,6 +17,8 @@ required=(
  "$PROFILE/airootfs/usr/share/applications/opencomp-driver-assistant.desktop"
  "$PROFILE/airootfs/usr/share/applications/opencomp-bridge.desktop"
  "$PROFILE/airootfs/etc/systemd/zram-generator.conf" "$PROFILE/airootfs/etc/systemd/system/opencomp-boot-report.service" "$PROFILE/airootfs/etc/systemd/system/opencomp-graphics-rescue.service" "$PROFILE/airootfs/etc/systemd/system/sddm.service.d/10-opencomp-rescue.conf"
+ "$PROFILE/airootfs/etc/xdg/kdeglobals"
+ "$PROFILE/airootfs/etc/xdg/plasma-org.kde.plasma.desktop-appletsrc"
 )
 for path in "${required[@]}"; do [[ -f "$path" ]] || fail "missing required file: $path"; done
 for script in "$ROOT_DIR/scripts/"* "$PROFILE/profiledef.sh"; do
@@ -26,6 +28,8 @@ done
 awk '/^[[:space:]]*($|#)/ { next } $0 !~ /^[a-z0-9@._+-]+$/ { print "invalid package entry on line " NR ": " $0; bad=1 } seen[$0]++ { print "duplicate package on line " NR ": " $0; bad=1 } END { exit bad }' "$PACKAGES" || fail "package list validation failed"
 grep -q '^iso_name="opencomp-arch"$' "$PROFILE/profiledef.sh" || fail "unexpected ISO name"
 for package in plasma-meta plasma-workspace plasma-desktop kwin plasma-nm plasma-pa powerdevil bluedevil konsole dolphin sddm networkmanager xdg-desktop-portal-kde kdialog qt6-svg xdg-utils archinstall pciutils zram-generator python tk wine winetricks flatpak mesa-utils vulkan-tools libva-utils nvidia-open nvidia-utils nvidia-prime nvidia-settings; do grep -qx "$package" "$PACKAGES" || fail "required package missing: $package"; done
+for forbidden in niri waybar swaybg mako; do ! grep -qx "$forbidden" "$PACKAGES" || fail "Niri component remains in package list: $forbidden"; done
+if find "$PROFILE/airootfs" -iname '*niri*' -o -iname '*waybar*' | grep -q .; then fail "Niri/Waybar configuration remains in live filesystem"; fi
 grep -q '4194304' "$ROOT_DIR/scripts/opencomp-installer" || fail "4 GiB memory floor missing"
 grep -q 'nvidia-open' "$ROOT_DIR/scripts/opencomp-driver-assistant" || fail "NVIDIA recommendation missing"
 grep -q 'opencomp-updater' "$ROOT_DIR/scripts/build-iso.sh" || fail "updater is not bundled in ISO"
@@ -33,9 +37,10 @@ grep -q 'opencomp-boot-report' "$ROOT_DIR/scripts/build-iso.sh" || fail "boot re
 grep -q 'getty@tty3.service' "$ROOT_DIR/scripts/build-iso.sh" || fail "rescue TTY is not enabled"
 grep -q 'opencomp-updater' "$ROOT_DIR/scripts/install-system.sh" || fail "updater is not installed on target systems"
 grep -q 'updater)' "$ROOT_DIR/scripts/opencomp-welcome" || fail "updater is missing from welcome menu"
-python3 -c "from pathlib import Path; [compile(p.read_text(), str(p), 'exec') for p in (Path('$ROOT_DIR/apps/opencomp_apps.py'), Path('$ROOT_DIR/apps/opencomp_bridge.py'))]" || fail "Python syntax check failed"
-python3 -c "import json; from pathlib import Path; json.loads(Path('$PROFILE/airootfs/home/opencomp/.config/waybar/config.jsonc').read_text())" || fail "Waybar configuration is invalid JSON"
-grep -qx 'plasma-meta' "$PACKAGES" || fail "KDE Plasma desktop is missing"
-grep -qx 'xdg-desktop-portal-kde' "$PACKAGES" || fail "KDE desktop portal is missing"
+grep -q 'plasma-meta' "$ROOT_DIR/scripts/install-system.sh" || fail "Plasma is not installed on target systems"
 grep -q 'DisplayServer=wayland' "$ROOT_DIR/scripts/install-system.sh" || fail "Plasma Wayland is not configured"
-echo "OpenComp profile checks passed."
+grep -q 'plasma-meta' "$ROOT_DIR/scripts/opencomp-updater" || fail "updater does not install Plasma"
+python3 -c "from pathlib import Path; [compile(p.read_text(), str(p), 'exec') for p in (Path('$ROOT_DIR/apps/opencomp_apps.py'), Path('$ROOT_DIR/apps/opencomp_bridge.py'))]" || fail "Python syntax check failed"
+grep -q 'Plasma' "$ROOT_DIR/scripts/opencomp-welcome" || fail "welcome screen does not identify Plasma"
+if grep -RniE 'Niri|Waybar|niri/Waybar|Niri desktop|Niri/Waybar' "$ROOT_DIR/README.md" "$ROOT_DIR/docs" "$ROOT_DIR/scripts/opencomp-welcome" "$ROOT_DIR/scripts/opencomp-updater"; then fail "stale Niri desktop references remain"; fi
+echo "OpenComp Plasma-only profile checks passed."
