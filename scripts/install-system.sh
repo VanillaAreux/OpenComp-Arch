@@ -8,7 +8,7 @@ if [[ ! -f "$PROFILE/home/opencomp/.config/niri/config.kdl" ]]; then echo "OpenC
 
 echo "Installing the OpenComp Niri desktop, Bridge runtimes, and application suite..."
 # Wine is hosted in Arch multilib. Enable it before resolving Bridge packages.
-sed -i '/^#\\[multilib\\]/,/^#Include/s/^#//' /etc/pacman.conf
+sed -i '/^#\[multilib\]/,/^#Include/s/^#//' /etc/pacman.conf
 pacman -Syu --needed --noconfirm adw-gtk-theme ark baobab base-devel bluez bluez-utils blueman breeze brightnessctl cargo dconf dolphin evince file-roller firefox foot fuzzel git gnome-calculator gnome-calendar gnome-characters gnome-clocks gnome-disk-utility gnome-font-viewer gnome-logs gnome-system-monitor gnome-text-editor grim iwd kdialog kate loupe mako mpv networkmanager network-manager-applet nm-connection-editor niri noto-fonts python tk noto-fonts-emoji papirus-icon-theme pavucontrol pipewire pipewire-alsa pipewire-pulse playerctl polkit-gnome power-profiles-daemon qt6-svg qt6-wayland qt6ct rust seahorse sddm slurp sudo swaybg waybar wayland wl-clipboard zram-generator thermald ttf-dejavu vulkan-intel vulkan-radeon wireplumber xdg-desktop-portal xdg-desktop-portal-gtk xdg-utils xorg-xwayland pciutils sof-firmware gsettings-desktop-schemas curl intel-ucode wine winetricks flatpak
 
 echo "Applying OpenComp operating-system identity..."
