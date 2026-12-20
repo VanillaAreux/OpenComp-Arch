@@ -1,0 +1,7 @@
+[Unit]
+Description=OpenComp graphical session rescue
+After=systemd-user-sessions.service
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/systemctl start getty@tty3.service
+ExecStartPost=/usr/bin/logger -t opencomp "SDDM failed. Text rescue login is available on tty3. Boot report: /var/log/opencomp-boot-report.txt"
