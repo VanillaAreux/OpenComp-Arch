@@ -6,7 +6,7 @@ if [[ "$#" -gt 0 && "$1" == "--once" && -e "$HOME/.config/opencomp/welcome-dismi
 mkdir -p "$HOME/.config/opencomp"
 menu=(home "OpenComp Home" settings "OpenComp Settings" store "OpenComp Store" monitor "OpenComp Monitor" notes "OpenComp Notes" files "File Manager" web "Web Browser" text "Text Editor" media "Video Player" images "Image Viewer" pdf "PDF Viewer" archive "Archive Manager" calculator "Calculator" calendar "Calendar" clocks "Clocks and timers" audio "Audio settings" bluetooth "Bluetooth devices" hardware "Hardware report" drivers "Driver Assistant" disk "Disks and partitions" usage "Disk usage analyzer" system "System monitor" logs "System logs" fonts "Font Viewer" keys "Passwords and keys" start "Niri desktop tips" ocm "OpenComp Module Manager" docs "Project documentation" about "About OpenComp" dismiss "Dismiss welcome")
 if [[ -d /run/archiso ]]; then menu=(install "Install OpenComp" "${menu[@]}"); fi
-action="$(kdialog --title "$TITLE" --menu "OpenComp Arch\n\nA focused Niri desktop with everyday apps, a coordinated dark appearance, and the Ember accent.\n\nChoose an application:" "${menu[@]}" 2>/dev/null)" || exit 0
+action="$(kdialog --title "$TITLE" --menu "OpenComp Arch\n\nA focused Niri desktop with the Ember workspace, quick tools, and scrollable columns.\n\nChoose an application:" "${menu[@]}" 2>/dev/null)" || exit 0
 case "$action" in
  home) opencomp-app home ;;
  settings) opencomp-app settings ;;
@@ -34,7 +34,7 @@ case "$action" in
  logs) gnome-logs >/dev/null 2>&1 & ;;
  fonts) gnome-font-viewer >/dev/null 2>&1 & ;;
  keys) seahorse >/dev/null 2>&1 & ;;
- start) kdialog --title "$TITLE" --msgbox "Niri uses scrollable tiling columns. Super+Space opens the app launcher, Super+Enter opens the terminal, Super+E opens files, Super+B opens the browser, and Super+P opens audio settings. Use Super+H/J/K/L to move between windows. The top panel includes workspaces, network, Bluetooth, audio, brightness, battery, and tray controls." ;;
+ start) kdialog --title "$TITLE" --msgbox "OpenComp uses Niri scrollable columns. Super+Shift+Space opens Home, Super+Comma opens Settings, Super+N opens Notes, Super+M opens Monitor, and Super+Shift+B opens App Hub. Super+Space opens the app launcher, Super+Enter opens the terminal, Super+E opens files, Super+B opens the browser, and Super+P opens audio settings. Use Super+H/J/K/L to move between columns and windows. The Ember top panel includes workspaces, network, Bluetooth, audio, brightness, battery, and tray controls." ;;
  ocm) opencomp-ocm-manager ;;
  docs) xdg-open "https://github.com/VanillaAreux/OpenComp-Arch" >/dev/null 2>&1 & ;;
  about) kdialog --title "$TITLE" --msgbox "OpenComp Arch\n\nArchitecture: x86_64\nDesktop: Niri on Wayland\nFoundation: Arch Linux\nPackage manager: pacman\nInstaller: Archinstall guided installer\nCustomization: OpenComp Module Manager (OCM)\n\nEarly development edition. Back up your data before installing." ;;
