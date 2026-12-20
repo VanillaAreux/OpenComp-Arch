@@ -24,10 +24,12 @@ cp -a "$PROJECT_PROFILE/airootfs/." "$TEMP_PROFILE/airootfs/"
 # an upstream Archiso default, which can leave the machine at a text-only
 # target after kernel initialization and look like a frozen black screen.
 install -d "$TEMP_PROFILE/airootfs/etc/systemd/system/graphical.target.wants"
-install -d "$TEMP_PROFILE/airootfs/etc/systemd/system/multi-user.target.wants"
+install -d "$TEMP_PROFILE/airootfs/etc/systemd/system/multi-user.target.wants" "$TEMP_PROFILE/airootfs/etc/systemd/system/sddm.service.d"
 ln -sfn /usr/lib/systemd/system/graphical.target "$TEMP_PROFILE/airootfs/etc/systemd/system/default.target"
 ln -sfn /usr/lib/systemd/system/sddm.service "$TEMP_PROFILE/airootfs/etc/systemd/system/graphical.target.wants/sddm.service"
 ln -sfn /usr/lib/systemd/system/NetworkManager.service "$TEMP_PROFILE/airootfs/etc/systemd/system/multi-user.target.wants/NetworkManager.service"
+ln -sfn /usr/lib/systemd/system/getty@.service "$TEMP_PROFILE/airootfs/etc/systemd/system/getty@tty3.service"
+ln -sfn /usr/lib/systemd/system/opencomp-boot-report.service "$TEMP_PROFILE/airootfs/etc/systemd/system/multi-user.target.wants/opencomp-boot-report.service"
 # Never block boot waiting for NTP before the user can connect to Wi-Fi.
 ln -sfn /dev/null "$TEMP_PROFILE/airootfs/etc/systemd/system/systemd-time-wait-sync.service"
 ln -sfn /usr/lib/systemd/system/systemd-timesyncd.service "$TEMP_PROFILE/airootfs/etc/systemd/system/multi-user.target.wants/systemd-timesyncd.service"
@@ -40,6 +42,7 @@ install -D -m 0755 "$ROOT_DIR/scripts/opencomp-driver-assistant" "$TEMP_PROFILE/
 install -D -m 0755 "$ROOT_DIR/scripts/opencomp-app" "$TEMP_PROFILE/airootfs/usr/local/bin/opencomp-app"
 install -D -m 0755 "$ROOT_DIR/scripts/opencomp-bridge" "$TEMP_PROFILE/airootfs/usr/local/bin/opencomp-bridge"
 install -D -m 0755 "$ROOT_DIR/scripts/opencomp-updater" "$TEMP_PROFILE/airootfs/usr/local/bin/opencomp-updater"
+install -D -m 0755 "$ROOT_DIR/scripts/opencomp-boot-report" "$TEMP_PROFILE/airootfs/usr/local/bin/opencomp-boot-report"
 install -D -m 0644 "$ROOT_DIR/apps/opencomp_apps.py" "$TEMP_PROFILE/airootfs/usr/share/opencomp/opencomp_apps.py"
 install -D -m 0644 "$ROOT_DIR/apps/opencomp_bridge.py" "$TEMP_PROFILE/airootfs/usr/share/opencomp/opencomp_bridge.py"
 install -D -m 0644 "$ROOT_DIR/scripts/install-system.sh" "$TEMP_PROFILE/airootfs/usr/share/opencomp/install-system.sh"
