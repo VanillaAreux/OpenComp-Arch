@@ -44,7 +44,5 @@ python3 -c "from pathlib import Path; [compile(p.read_text(), str(p), 'exec') fo
 grep -q 'Plasma' "$ROOT_DIR/scripts/opencomp-welcome" || fail "welcome screen does not identify Plasma"
 grep -qx "Session=plasma.desktop" "$PROFILE/airootfs/etc/sddm.conf.d/opencomp-autologin.conf" || fail "live SDDM autologin does not use the current Arch Plasma Wayland session name"
 grep -qx "DisplayServer=wayland" "$PROFILE/airootfs/etc/sddm.conf.d/opencomp-autologin.conf" || fail "live SDDM greeter is not configured for Wayland"
-grep -q '^ExecStart=-/usr/local/bin/opencomp-boot-report
-echo "OpenComp Plasma-only profile checks passed."
- "$PROFILE/airootfs/etc/systemd/system/opencomp-boot-report.service" || fail "boot diagnostics must not block the live desktop"
+grep -Fq "ExecStart=-/usr/local/bin/opencomp-boot-report" "$PROFILE/airootfs/etc/systemd/system/opencomp-boot-report.service" || fail "boot diagnostics must not block the live desktop"
 echo "OpenComp Plasma-only profile checks passed."
