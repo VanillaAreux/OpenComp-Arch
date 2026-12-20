@@ -3,7 +3,7 @@ set -Eeuo pipefail
 TITLE="OpenComp Installer"
 command -v kdialog >/dev/null 2>&1 || { echo "OpenComp Installer requires kdialog." >&2; exit 1; }
 command -v archinstall >/dev/null 2>&1 || { kdialog --title "$TITLE" --error "The guided Arch installer is missing from this live image."; exit 1; }
-command -v foot >/dev/null 2>&1 || { kdialog --title "$TITLE" --error "Foot terminal is required to run the guided installer."; exit 1; }
+command -v konsole >/dev/null 2>&1 || { kdialog --title "$TITLE" --error "Konsole terminal is missing from this live image."; exit 1; }
 [[ "$(uname -m)" == "x86_64" ]] || { kdialog --title "$TITLE" --error "This image supports x86_64 Intel and AMD PCs only."; exit 1; }
 ram_kib="$(awk '/MemTotal:/ {print $2}' /proc/meminfo)"
 physical_cores="$(lscpu -p=CORE,SOCKET 2>/dev/null | awk -F, '!/^#/ && NF >= 2 {seen[$1 ":" $2]=1} END {print length(seen)}')"
@@ -34,13 +34,13 @@ $drives
 
 Four gigabytes is the minimum; 8 GiB or more is recommended. Connect the laptop to its charger before installing."
 kdialog --title "$TITLE" --warningyesno "$warning" || exit 0
-kdialog --title "$TITLE" --msgbox "The next window is the guided installer. Choose your destination drive and partitioning mode carefully. Niri will be installed by the OpenComp setup script after the base system is installed."
+kdialog --title "$TITLE" --msgbox "The next window is the guided installer. Choose your destination drive and partitioning mode carefully. KDE Plasma and the OpenComp desktop will be configured by the OpenComp setup script after the base system is installed."
 set +e
 if [[ "$EUID" -eq 0 ]]; then
-    foot --title="OpenComp Installer" archinstall
+    konsole --nofork --title "OpenComp Installer" -e archinstall
     installer_status=$?
 else
-    foot --title="OpenComp Installer" sudo -E archinstall
+    konsole --nofork --title "OpenComp Installer" -e sudo -E archinstall
     installer_status=$?
 fi
 set -e
