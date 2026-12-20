@@ -50,6 +50,7 @@ ZRAM
 install -D -m 0644 "$ROOT_DIR/apps/opencomp_apps.py" /usr/share/opencomp/opencomp_apps.py
 install -D -m 0644 "$ROOT_DIR/apps/opencomp_bridge.py" /usr/share/opencomp/opencomp_bridge.py
 install -D -m 0644 "$PROFILE/usr/share/mime/packages/opencomp.xml" /usr/share/mime/packages/opencomp.xml
+install -D -m 0644 "$PROFILE/usr/share/applications/mimeapps.list" /usr/share/applications/mimeapps.list
 update-mime-database /usr/share/mime
 update-desktop-database /usr/share/applications
 for mime in application/x-ms-dos-executable application/x-msi application/vnd.android.package-archive application/vnd.flatpak.ref application/vnd.appimage application/x-apple-diskimage; do
