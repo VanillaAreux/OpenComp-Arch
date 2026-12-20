@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-ms-dos-executable">
+    <comment>Windows executable</comment>
+    <glob pattern="*.exe"/>
+  </mime-type>
+  <mime-type type="application/x-msi">
+    <comment>Windows installer</comment>
+    <glob pattern="*.msi"/>
+  </mime-type>
+  <mime-type type="application/vnd.android.package-archive">
+    <comment>Android application package</comment>
+    <glob pattern="*.apk"/>
+  </mime-type>
+  <mime-type type="application/vnd.flatpak.ref">
+    <comment>Flatpak application reference</comment>
+    <glob pattern="*.flatpakref"/>
+  </mime-type>
+  <mime-type type="application/vnd.appimage">
+    <comment>AppImage application</comment>
+    <glob pattern="*.AppImage"/>
+    <glob pattern="*.appimage"/>
+  </mime-type>
+  <mime-type type="application/x-apple-diskimage">
+    <comment>Apple disk image</comment>
+    <glob pattern="*.dmg"/>
+  </mime-type>
+</mime-info>
