@@ -1,0 +1,12 @@
+[Unit]
+Description=Collect OpenComp boot diagnostics
+After=local-fs.target systemd-journald.service
+Before=display-manager.service sddm.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/opencomp-boot-report
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
