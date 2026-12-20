@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+TITLE='OpenComp Updater'
+REPO='VanillaAreux/OpenComp-Arch'
+notify(){ command -v kdialog >/dev/null 2>&1 && kdialog --title "$TITLE" --msgbox "$1" 2>/dev/null || printf '%s\n' "$1"; }
+fail(){ notify "Update failed: $1"; exit 1; }
+if [[ "${1:-}" != '--apply' ]]; then
+  command -v kdialog >/dev/null 2>&1 || { echo 'Use opencomp-updater --apply as root.'; exit 1; }
+  kdialog --title "$TITLE" --yes-label 'Update' --no-label 'Cancel' --yesno 'Check GitHub for the latest OpenComp revision, update Arch packages, and refresh OpenComp apps and tools? Your personal Niri and Waybar settings will be backed up and preserved.' || exit 0
+  command -v pkexec >/dev/null 2>&1 || { kdialog --error 'PolicyKit is not installed.'; exit 1; }
+  exec pkexec "$0" --apply
+fi
+[[ $EUID -eq 0 ]] || fail 'Administrator privileges are required.'
+[[ -f /etc/arch-release && ! -d /run/archiso ]] || fail 'Run this from an installed Arch-based system, not the live ISO.'
+[[ $(uname -m) == x86_64 ]] || fail 'This OpenComp build targets x86_64.'
+for b in curl tar python3 pacman install; do command -v "$b" >/dev/null || fail "Missing required command: $b"; done
+WORK=$(mktemp -d /var/tmp/opencomp-update.XXXXXX); trap 'rm -rf "$WORK"' EXIT
+curl -fsSL --retry 3 --max-time 30 "https://api.github.com/repos/$REPO/commits/main" -o "$WORK/commit.json" || fail 'Cannot reach GitHub.'
+REV=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["sha"])' "$WORK/commit.json") || fail 'GitHub revision lookup failed.'
+[[ $REV =~ ^[0-9a-f]{40}$ ]] || fail 'Invalid GitHub revision.'
+curl -fL --retry 3 --max-time 180 "https://codeload.github.com/$REPO/tar.gz/refs/heads/main" -o "$WORK/source.tar.gz" || fail 'Could not download OpenComp source.'
+mkdir "$WORK/source"; tar -xzf "$WORK/source.tar.gz" -C "$WORK/source" --strip-components=1 || fail 'Could not unpack update.'
+SRC="$WORK/source"; [[ -f "$SRC/apps/opencomp_apps.py" && -f "$SRC/scripts/opencomp-app" ]] || fail 'Downloaded source is incomplete.'
+BACKUP="/var/backups/opencomp/$(date +%Y%m%d-%H%M%S)"; install -d -m 0700 "$BACKUP"
+for home in /home/*; do [[ -d "$home/.config" ]] || continue; user=$(basename "$home"); for cfg in niri waybar gtk-3.0 gtk-4.0 qt6ct opencomp; do [[ -e "$home/.config/$cfg" ]] && tar -czf "$BACKUP/$user-$cfg.tar.gz" -C "$home/.config" "$cfg"; done; done
+cp -a /etc/pacman.conf "$BACKUP/pacman.conf"
+pacman -Syu --needed --noconfirm base-devel cargo python tk curl linux-firmware sof-firmware mesa mesa-utils vulkan-tools libva-utils intel-media-driver libva-mesa-driver vulkan-intel vulkan-radeon networkmanager network-manager-applet iwd bluez bluez-utils blueman power-profiles-daemon thermald xdg-desktop-portal xdg-desktop-portal-gtk xdg-desktop-portal-gnome xwayland-satellite gnome-keyring || fail 'Arch package update failed. Check mirrors and internet access.'
+install -d /usr/share/opencomp /usr/local/bin /usr/share/icons/hicolor/scalable/apps /usr/share/pixmaps /usr/share/applications
+install -m 0644 "$SRC/apps/opencomp_apps.py" /usr/share/opencomp/opencomp_apps.py
+install -m 0644 "$SRC/apps/opencomp_bridge.py" /usr/share/opencomp/opencomp_bridge.py
+for pair in 'opencomp-app:opencomp-app' 'opencomp-bridge:opencomp-bridge' 'opencomp-welcome:opencomp-welcome' 'opencomp-installer:opencomp-installer' 'opencomp-hardware-report:opencomp-hardware-report' 'opencomp-driver-assistant:opencomp-driver-assistant' 'ocm-manager:opencomp-ocm-manager' 'opencomp-updater:opencomp-updater'; do src=${pair%%:*}; dst=${pair##*:}; [[ -f "$SRC/scripts/$src" ]] && install -m 0755 "$SRC/scripts/$src" "/usr/local/bin/$dst"; done
+install -m 0644 "$SRC/assets/branding/opencomp-symbol.svg" /usr/share/icons/hicolor/scalable/apps/opencomp.svg
+install -m 0644 "$SRC/assets/branding/opencomp-symbol.svg" /usr/share/pixmaps/opencomp.svg
+find "$SRC/profiles/opencomp-arch/airootfs/usr/share/applications" -maxdepth 1 -type f -name 'opencomp-*.desktop' -exec install -m 0644 {} /usr/share/applications/ \;
+(cd "$SRC" && cargo build --release -p ocm) || fail 'OCM build failed.'
+install -m 0755 "$SRC/target/release/ocm" /usr/bin/ocm
+# Preserve personal settings; place updated defaults beside them for review.
+PROFILE="$SRC/profiles/opencomp-arch/airootfs"
+for spec in 'niri:home/opencomp/.config/niri/config.kdl' 'waybar:home/opencomp/.config/waybar/config.jsonc' 'waybar:home/opencomp/.config/waybar/style.css'; do dest=${spec%%:*}; rel=${spec#*:}; for home in /home/*; do [[ -d "$home/.config/$dest" ]] || continue; file=$(basename "$rel"); install -m 0644 "$PROFILE/$rel" "$home/.config/$dest/$file.opencomp-new"; chown "$(stat -c %u:%g "$home")" "$home/.config/$dest/$file.opencomp-new"; done; done
+install -d /var/lib/opencomp; printf '%s\n' "$REV" > /var/lib/opencomp/revision; printf '%s\n' "$BACKUP" > /var/lib/opencomp/last-backup
+systemctl enable NetworkManager.service bluetooth.service power-profiles-daemon.service 2>/dev/null || true
+command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database /usr/share/applications || true
+notify "OpenComp updated to ${REV:0:12}. Your settings were preserved. Updated default configs are saved with .opencomp-new suffixes. Backup: $BACKUP. Reboot after kernel, firmware, or graphics updates."
