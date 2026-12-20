@@ -6,8 +6,8 @@ if [[ "$EUID" -ne 0 ]]; then echo "Run this script inside sudo: sudo ./scripts/i
 if [[ ! -f /etc/arch-release || -d /run/archiso ]]; then echo "Run this script inside the installed Arch-based system, not from the live USB." >&2; exit 1; fi
 if [[ ! -f "$PROFILE/home/opencomp/.config/niri/config.kdl" ]]; then echo "OpenComp Niri assets are missing. Run the script from the repository root." >&2; exit 1; fi
 
-echo "Installing the OpenComp Niri desktop and application suite..."
-pacman -Syu --needed --noconfirm adw-gtk-theme ark baobab base-devel bluez bluez-utils blueman breeze brightnessctl cargo dconf dolphin evince file-roller firefox foot fuzzel git gnome-calculator gnome-calendar gnome-characters gnome-clocks gnome-disk-utility gnome-font-viewer gnome-logs gnome-system-monitor gnome-text-editor grim iwd kdialog kate loupe mako mpv networkmanager network-manager-applet nm-connection-editor niri noto-fonts python tk noto-fonts-emoji papirus-icon-theme pavucontrol pipewire pipewire-alsa pipewire-pulse playerctl polkit-gnome power-profiles-daemon qt6-svg qt6-wayland qt6ct rust seahorse sddm slurp sudo swaybg waybar wayland wl-clipboard zram-generator thermald ttf-dejavu vulkan-intel vulkan-radeon wireplumber xdg-desktop-portal xdg-desktop-portal-gtk xdg-utils xorg-xwayland pciutils sof-firmware gsettings-desktop-schemas curl intel-ucode
+echo "Installing the OpenComp Niri desktop, Bridge runtimes, and application suite..."
+pacman -Syu --needed --noconfirm adw-gtk-theme ark baobab base-devel bluez bluez-utils blueman breeze brightnessctl cargo dconf dolphin evince file-roller firefox foot fuzzel git gnome-calculator gnome-calendar gnome-characters gnome-clocks gnome-disk-utility gnome-font-viewer gnome-logs gnome-system-monitor gnome-text-editor grim iwd kdialog kate loupe mako mpv networkmanager network-manager-applet nm-connection-editor niri noto-fonts python tk noto-fonts-emoji papirus-icon-theme pavucontrol pipewire pipewire-alsa pipewire-pulse playerctl polkit-gnome power-profiles-daemon qt6-svg qt6-wayland qt6ct rust seahorse sddm slurp sudo swaybg waybar wayland wl-clipboard zram-generator thermald ttf-dejavu vulkan-intel vulkan-radeon wireplumber xdg-desktop-portal xdg-desktop-portal-gtk xdg-utils xorg-xwayland pciutils sof-firmware gsettings-desktop-schemas curl intel-ucode wine winetricks flatpak
 
 echo "Applying OpenComp operating-system identity..."
 cat > /usr/lib/os-release <<'OSRELEASE'
@@ -36,7 +36,7 @@ install -D -m 0644 "$PROFILE/etc/environment.d/90-opencomp-theme.conf" /etc/envi
 install -D -m 0644 "$PROFILE/etc/skel/.config/gtk-3.0/settings.ini" /etc/skel/.config/gtk-3.0/settings.ini
 install -D -m 0644 "$PROFILE/etc/skel/.config/gtk-4.0/settings.ini" /etc/skel/.config/gtk-4.0/settings.ini
 install -D -m 0644 "$PROFILE/etc/skel/.config/qt6ct/qt6ct.conf" /etc/skel/.config/qt6ct/qt6ct.conf
-for app in opencomp-installer opencomp-welcome opencomp-driver-assistant opencomp-ocm-manager opencomp-home opencomp-settings opencomp-store opencomp-monitor opencomp-notes; do
+for app in opencomp-installer opencomp-welcome opencomp-driver-assistant opencomp-ocm-manager opencomp-home opencomp-settings opencomp-store opencomp-monitor opencomp-notes opencomp-bridge; do
   install -D -m 0644 "$PROFILE/usr/share/applications/$app.desktop" "/usr/share/applications/$app.desktop"
 done
 cat > /etc/systemd/zram-generator.conf <<'ZRAM'
@@ -46,7 +46,9 @@ compression-algorithm = zstd
 ZRAM
 
 install -D -m 0644 "$ROOT_DIR/apps/opencomp_apps.py" /usr/share/opencomp/opencomp_apps.py
+install -D -m 0644 "$ROOT_DIR/apps/opencomp_bridge.py" /usr/share/opencomp/opencomp_bridge.py
 install -D -m 0755 "$ROOT_DIR/scripts/opencomp-app" /usr/local/bin/opencomp-app
+install -D -m 0755 "$ROOT_DIR/scripts/opencomp-bridge" /usr/local/bin/opencomp-bridge
 
 echo "Building the OCM Rust application..."
 (cd "$ROOT_DIR" && cargo build --release -p ocm)
@@ -75,4 +77,4 @@ if [[ -n "${SUDO_USER:-}" && "${SUDO_USER:-root}" != "root" ]] && command -v run
 fi
 
 gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor 2>/dev/null || true
-echo "OpenComp Niri desktop and app suite installed. Log out and back in, or reboot, to apply the complete theme."
+echo "OpenComp desktop, Bridge runtimes, and app suite installed. Log out and back in, or reboot, to apply the complete theme."
