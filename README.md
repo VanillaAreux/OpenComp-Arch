@@ -28,6 +28,8 @@ Four gigabytes is a minimum, not a comfortable multitasking target. Integrated g
 
 Build the ISO on Arch Linux or download the development ISO from GitHub Releases. Boot it in UEFI mode, connect to the internet, then launch **Install OpenComp** from the welcome screen or application launcher.
 
+**Creating the USB with Rufus:** when Rufus asks how to write the image, choose **DD Image mode** (not ISO Image mode). Archiso live media must remain a raw hybrid image so its initramfs can find the ISO9660 volume. If the USB still appears late during startup, the current build also adds a 10-second device-discovery delay to the BIOS and UEFI live boot entries.
+
 The installer launches Archinstall's guided text interface. You choose the destination disk, partitioning, bootloader, account, and base profile. The installer does not select or erase a disk automatically. Choosing an erase-entire-disk layout deletes data on that disk. The first version does not provide a tested one-click Windows dual-boot flow.
 
 After the base install and first boot, connect to the internet and run:
