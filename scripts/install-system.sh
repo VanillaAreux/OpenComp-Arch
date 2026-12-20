@@ -4,12 +4,12 @@ ROOT_DIR="$(cd -- "$(dirname -- "$0")/.." && pwd)"
 PROFILE="$ROOT_DIR/profiles/opencomp-arch/airootfs"
 if [[ "$EUID" -ne 0 ]]; then echo "Run this script inside sudo: sudo ./scripts/install-system.sh" >&2; exit 1; fi
 if [[ ! -f /etc/arch-release || -d /run/archiso ]]; then echo "Run this script inside the installed Arch-based system, not from the live USB." >&2; exit 1; fi
-if [[ ! -f "$PROFILE/home/opencomp/.config/niri/config.kdl" ]]; then echo "OpenComp Niri assets are missing. Run the script from the repository root." >&2; exit 1; fi
+if [[ ! -f "$PROFILE/etc/motd" ]]; then echo "OpenComp assets are missing. Run the script from the repository root." >&2; exit 1; fi
 
-echo "Installing the OpenComp Niri desktop, Bridge runtimes, and application suite..."
+echo "Installing KDE Plasma, OpenComp integration, Bridge runtimes, and application suite..."
 # Wine is hosted in Arch multilib. Enable it before resolving Bridge packages.
 sed -i '/^#\[multilib\]/,/^#Include/s/^#//' /etc/pacman.conf
-pacman -Syu --needed --noconfirm adw-gtk-theme ark baobab base-devel bluez bluez-utils blueman cups cups-filters ipp-usb sane avahi nss-mdns fwupd acpid iio-sensor-proxy libinput v4l-utils breeze brightnessctl cargo dconf dolphin evince file-roller firefox foot fuzzel git gnome-calculator gnome-calendar gnome-characters gnome-clocks gnome-disk-utility gnome-font-viewer gnome-logs gnome-system-monitor gnome-text-editor grim iwd kdialog kate loupe mako mpv networkmanager network-manager-applet nm-connection-editor niri noto-fonts python tk noto-fonts-emoji papirus-icon-theme pavucontrol pipewire pipewire-alsa pipewire-pulse playerctl polkit-gnome power-profiles-daemon qt6-svg qt6-wayland qt6ct rust seahorse sddm slurp sudo swaybg waybar wayland wl-clipboard zram-generator thermald ttf-dejavu vulkan-intel vulkan-radeon mesa-utils vulkan-tools libva-utils intel-media-driver libva-mesa-driver xdg-desktop-portal-gnome xwayland-satellite gnome-keyring wireplumber xdg-desktop-portal xdg-desktop-portal-gtk xdg-utils xorg-xwayland pciutils sof-firmware gsettings-desktop-schemas curl intel-ucode wine winetricks flatpak shared-mime-info desktop-file-utils
+pacman -Syu --needed --noconfirm adw-gtk-theme ark baobab base-devel bluez bluez-utils blueman plasma-meta plasma-workspace plasma-desktop kwin plasma-nm plasma-pa powerdevil bluedevil plasma-systemmonitor plasma-disks partitionmanager spectacle gwenview okular kcalc konsole kde-gtk-config breeze-gtk sddm-kcm xdg-desktop-portal-kde kio-admin ffmpegthumbs kdegraphics-thumbnailers cups cups-filters ipp-usb sane avahi nss-mdns fwupd acpid iio-sensor-proxy libinput v4l-utils breeze brightnessctl cargo dconf dolphin evince file-roller firefox git gnome-calculator gnome-calendar gnome-characters gnome-clocks gnome-disk-utility gnome-font-viewer gnome-logs gnome-system-monitor gnome-text-editor grim iwd kdialog kate loupe mpv networkmanager network-manager-applet nm-connection-editor noto-fonts python tk noto-fonts-emoji papirus-icon-theme pavucontrol pipewire pipewire-alsa pipewire-pulse playerctl polkit-gnome power-profiles-daemon qt6-svg qt6-wayland rust seahorse sddm sudo wayland zram-generator thermald ttf-dejavu vulkan-intel vulkan-radeon mesa-utils vulkan-tools libva-utils intel-media-driver libva-mesa-driver xdg-desktop-portal-gnome xwayland-satellite gnome-keyring wireplumber xdg-desktop-portal xdg-desktop-portal-gtk xdg-utils xorg-xwayland pciutils sof-firmware gsettings-desktop-schemas curl intel-ucode wine winetricks flatpak shared-mime-info desktop-file-utils
 
 echo "Applying OpenComp operating-system identity..."
 cat > /usr/lib/os-release <<'OSRELEASE'
@@ -37,10 +37,15 @@ install -D -m 0644 "$PROFILE/etc/issue" /etc/issue
 install -D -m 0644 "$PROFILE/etc/environment.d/90-opencomp-theme.conf" /etc/environment.d/90-opencomp-theme.conf
 install -D -m 0644 "$PROFILE/etc/skel/.config/gtk-3.0/settings.ini" /etc/skel/.config/gtk-3.0/settings.ini
 install -D -m 0644 "$PROFILE/etc/skel/.config/gtk-4.0/settings.ini" /etc/skel/.config/gtk-4.0/settings.ini
-install -D -m 0644 "$PROFILE/etc/skel/.config/qt6ct/qt6ct.conf" /etc/skel/.config/qt6ct/qt6ct.conf
 for app in opencomp-installer opencomp-welcome opencomp-driver-assistant opencomp-ocm-manager opencomp-home opencomp-settings opencomp-store opencomp-monitor opencomp-notes opencomp-bridge opencomp-updater; do
   install -D -m 0644 "$PROFILE/usr/share/applications/$app.desktop" "/usr/share/applications/$app.desktop"
 done
+install -d /etc/sddm.conf.d
+cat > /etc/sddm.conf.d/10-opencomp-plasma.conf <<'SDDM'
+[General]
+DisplayServer=wayland
+SDDM
+
 cat > /etc/systemd/zram-generator.conf <<'ZRAM'
 [zram0]
 zram-size = ram / 2
@@ -75,16 +80,16 @@ systemctl enable NetworkManager.service systemd-timesyncd.service bluetooth.serv
 if [[ -n "${SUDO_USER:-}" && "${SUDO_USER:-root}" != "root" ]] && command -v runuser >/dev/null 2>&1; then
   user_home="$(getent passwd "$SUDO_USER" | cut -d: -f6)"
   if [[ -n "$user_home" && -d "$user_home" ]]; then
-    install -d -o "$SUDO_USER" -g "$SUDO_USER" "$user_home/.config/niri" "$user_home/.config/waybar" "$user_home/.config/gtk-3.0" "$user_home/.config/gtk-4.0" "$user_home/.config/qt6ct"
+    install -d -o "$SUDO_USER" -g "$SUDO_USER" "$user_home/.config/niri" "$user_home/.config/waybar" "$user_home/.config/gtk-3.0" "$user_home/.config/gtk-4.0"
     install -m 0644 "$PROFILE/home/opencomp/.config/niri/config.kdl" "$user_home/.config/niri/config.kdl"
     install -m 0644 "$PROFILE/home/opencomp/.config/waybar/config.jsonc" "$user_home/.config/waybar/config.jsonc"
     install -m 0644 "$PROFILE/home/opencomp/.config/waybar/style.css" "$user_home/.config/waybar/style.css"
     install -m 0644 "$PROFILE/home/opencomp/.config/gtk-3.0/settings.ini" "$user_home/.config/gtk-3.0/settings.ini"
     install -m 0644 "$PROFILE/home/opencomp/.config/gtk-4.0/settings.ini" "$user_home/.config/gtk-4.0/settings.ini"
     install -m 0644 "$PROFILE/home/opencomp/.config/qt6ct/qt6ct.conf" "$user_home/.config/qt6ct/qt6ct.conf"
-    chown -R "$SUDO_USER:$(id -gn "$SUDO_USER")" "$user_home/.config/niri" "$user_home/.config/waybar" "$user_home/.config/gtk-3.0" "$user_home/.config/gtk-4.0" "$user_home/.config/qt6ct"
+    chown -R "$SUDO_USER:$(id -gn "$SUDO_USER")" "$user_home/.config/niri" "$user_home/.config/waybar" "$user_home/.config/gtk-3.0" "$user_home/.config/gtk-4.0"
   fi
 fi
 
 gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor 2>/dev/null || true
-echo "OpenComp desktop, Bridge runtimes, and app suite installed. Log out and back in, or reboot, to apply the complete theme."
+echo "OpenComp Plasma desktop, Bridge runtimes, and app suite installed. Reboot to enter KDE Plasma."
