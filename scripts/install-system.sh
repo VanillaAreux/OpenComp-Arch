@@ -81,12 +81,8 @@ if [[ -n "${SUDO_USER:-}" && "${SUDO_USER:-root}" != "root" ]] && command -v run
   user_home="$(getent passwd "$SUDO_USER" | cut -d: -f6)"
   if [[ -n "$user_home" && -d "$user_home" ]]; then
     install -d -o "$SUDO_USER" -g "$SUDO_USER" "$user_home/.config/niri" "$user_home/.config/waybar" "$user_home/.config/gtk-3.0" "$user_home/.config/gtk-4.0"
-    install -m 0644 "$PROFILE/home/opencomp/.config/niri/config.kdl" "$user_home/.config/niri/config.kdl"
-    install -m 0644 "$PROFILE/home/opencomp/.config/waybar/config.jsonc" "$user_home/.config/waybar/config.jsonc"
-    install -m 0644 "$PROFILE/home/opencomp/.config/waybar/style.css" "$user_home/.config/waybar/style.css"
     install -m 0644 "$PROFILE/home/opencomp/.config/gtk-3.0/settings.ini" "$user_home/.config/gtk-3.0/settings.ini"
     install -m 0644 "$PROFILE/home/opencomp/.config/gtk-4.0/settings.ini" "$user_home/.config/gtk-4.0/settings.ini"
-    install -m 0644 "$PROFILE/home/opencomp/.config/qt6ct/qt6ct.conf" "$user_home/.config/qt6ct/qt6ct.conf"
     chown -R "$SUDO_USER:$(id -gn "$SUDO_USER")" "$user_home/.config/niri" "$user_home/.config/waybar" "$user_home/.config/gtk-3.0" "$user_home/.config/gtk-4.0"
   fi
 fi
