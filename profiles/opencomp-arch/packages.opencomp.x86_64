@@ -81,3 +81,7 @@ brightnessctl
 playerctl
 grim
 slurp
+# OpenComp Bridge: Windows compatibility and Flatpak app support.
+wine
+winetricks
+flatpak
