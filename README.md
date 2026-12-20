@@ -38,44 +38,15 @@ cd OpenComp-Arch
 sudo ./scripts/install-system.sh
 ~~~
 
-This installs Niri, Waybar, Fuzzel, Foot, Mako, OCM, and an original OpenComp app suite: **Home**, **Settings**, **Store**, **Monitor**, and **Notes**. Home is the app hub; Settings controls GTK dark preference and opens device tools; Store searches Arch repositories and starts authorized installs; Monitor reports load, memory, storage, and uptime; Notes saves local Markdown files. A curated set of upstream apps is also included: Firefox, Dolphin, Kate, Loupe, MPV, Evince, File Roller, Calculator, Calendar, Clocks, Disk Utility, System Monitor, audio controls, and Bluetooth management. GTK and Qt applications receive coordinated dark styling, Papirus icons, and the OpenComp Ember panel accent. See [docs/INSTALLING.md](docs/INSTALLING.md).
+This installs the Niri desktop, Waybar, Fuzzel, Foot, Mako, OCM, and the original OpenComp application suite:
 
-## Project goals
+- **Home** is the Ember workspace dashboard with quick access to system tools and apps.
+- **Settings** controls the GTK dark/light preference and opens device, driver, and module tools.
+- **Store** searches configured Arch repositories and starts an explicitly authorized package transaction.
+- **Monitor** refreshes CPU, memory, storage, and uptime readings.
+- **Notes** edits local Markdown notes in `Documents/OpenComp Notes`.
+- **App Hub** routes supported Windows, Android, and Linux installer files to their available runtimes. macOS support is an experimental information-only path, not a working general-purpose app runner.
 
-- A polished Niri Wayland desktop with a coordinated dark application theme and the OpenComp Ember accent.
-- A reproducible Archiso-based installation image for Intel and AMD x86_64 desktop and laptop PCs.
-- Safe, reversible desktop customization through **OpenComp Module Manager (OCM)**.
-- A future independent software package manager, **OCPKG**.
-- Clear separation between the OS foundation, software installation, and user customization.
+The desktop uses a graphite surface system, Ember-orange focus accents, a custom Waybar layout, and Niri's scrollable columns. Quick keys: **Super+Shift+Space** for Home, **Super+Comma** for Settings, **Super+N** for Notes, **Super+M** for Monitor, and **Super+Shift+B** for App Hub. **Super+Space** opens the app launcher, **Super+Enter** opens the terminal, and **Super+/** opens Niri's shortcut overlay.
 
-## Architecture
-
-| Project | Responsibility |
-| --- | --- |
-| OpenComp Core | Base operating system, boot, services, and system defaults |
-| Niri | Scrollable-tiling Wayland compositor and window management |
-| OCM | Declarative, user-scoped desktop customization bundles (.ocm) |
-| OCPKG | Future package manager for actual software |
-| Module Library | Distribution and discovery of signed OCM bundles |
-
-OCM modules are not Linux kernel modules and are not software packages. They describe approved settings and assets. They do not run arbitrary scripts, access the network, or make system-wide changes.
-
-## OpenComp Module Manager
-
-OCM can validate and inspect ZIP-compatible .ocm files, create archives, show transaction history, and roll back prior settings. Its original appearance adapter is KDE-oriented; a Niri-specific settings adapter is still needed before OCM can manage Niri appearance and keybindings.
-
-## Build the development ISO
-
-~~~bash
-sudo pacman -Syu --needed archiso git rust
-git clone https://github.com/VanillaAreux/OpenComp-Arch.git
-cd OpenComp-Arch
-./scripts/check-profile.sh
-sudo ./scripts/build-iso.sh
-~~~
-
-The ISO is written to out/. See [docs/BUILDING.md](docs/BUILDING.md). GitHub Actions publishes a direct ISO release asset. A successful build is not the same as a successful virtual-machine or hardware install test.
-
-## License
-
-Original OpenComp code is licensed under **GNU GPL version 3**. Third-party components retain their own licenses.
+A curated set of upstream apps is also included: Firefox, Dolphin, Kate, Loupe, MPV, Evince, File Roller, Calculator, Calendar, Clocks, Disk Utility, System Monitor, audio controls, and Bluetooth management. GTK and Qt applications receive coordinated dark styling, Papirus icons, and the OpenComp Ember accent. See [docs/INSTALLING.md](docs/INSTALLING.md).
