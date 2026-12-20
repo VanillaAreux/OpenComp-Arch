@@ -23,8 +23,8 @@ case "$action" in
  pdf) okular >/dev/null 2>&1 & ;;
  archive) ark >/dev/null 2>&1 & ;;
  calculator) kcalc >/dev/null 2>&1 & ;;
- audio) pavucontrol >/dev/null 2>&1 & ;;
- bluetooth) blueman-manager >/dev/null 2>&1 & ;;
+ audio) systemsettings kcm_pulseaudio >/dev/null 2>&1 & ;;
+ bluetooth) systemsettings kcm_bluetooth >/dev/null 2>&1 & ;;
  hardware) report="$(opencomp-hardware-report 2>&1)"; kdialog --title "$TITLE: hardware report" --textbox <(printf '%s\n' "$report") 680 440 ;;
  drivers) opencomp-driver-assistant ;;
  disk) partitionmanager >/dev/null 2>&1 & ;;
