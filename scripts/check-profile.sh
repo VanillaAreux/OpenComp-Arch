@@ -27,11 +27,11 @@ for script in "$ROOT_DIR/scripts/"* "$PROFILE/profiledef.sh"; do
 done
 awk '/^[[:space:]]*($|#)/ { next } $0 !~ /^[a-z0-9@._+-]+$/ { print "invalid package entry on line " NR ": " $0; bad=1 } seen[$0]++ { print "duplicate package on line " NR ": " $0; bad=1 } END { exit bad }' "$PACKAGES" || fail "package list validation failed"
 grep -q '^iso_name="opencomp-arch"$' "$PROFILE/profiledef.sh" || fail "unexpected ISO name"
-for package in plasma-meta plasma-workspace plasma-desktop kwin plasma-nm plasma-pa powerdevil bluedevil konsole dolphin sddm networkmanager xdg-desktop-portal-kde kdialog qt6-svg xdg-utils archinstall pciutils zram-generator python tk wine winetricks flatpak mesa-utils vulkan-tools libva-utils nvidia-open nvidia-utils nvidia-prime nvidia-settings; do grep -qx "$package" "$PACKAGES" || fail "required package missing: $package"; done
+for package in plasma-meta plasma-workspace plasma-desktop kwin plasma-nm plasma-pa powerdevil bluedevil konsole dolphin sddm networkmanager xdg-desktop-portal-kde kdialog qt6-svg xdg-utils archinstall pciutils zram-generator python tk wine winetricks flatpak mesa-utils vulkan-tools libva-utils; do grep -qx "$package" "$PACKAGES" || fail "required package missing: $package"; done
 for forbidden in niri waybar swaybg mako; do ! grep -qx "$forbidden" "$PACKAGES" || fail "Niri component remains in package list: $forbidden"; done
 if find "$PROFILE/airootfs" -iname '*niri*' -o -iname '*waybar*' | grep -q .; then fail "Niri/Waybar configuration remains in live filesystem"; fi
 grep -q '4194304' "$ROOT_DIR/scripts/opencomp-installer" || fail "4 GiB memory floor missing"
-grep -q 'nvidia-open' "$ROOT_DIR/scripts/opencomp-driver-assistant" || fail "NVIDIA recommendation missing"
+grep -q 'PKGS+=(nvidia-open nvidia-prime nvidia-settings)' "$ROOT_DIR/scripts/opencomp-driver-assistant" || fail "optional NVIDIA driver recommendation missing"
 grep -q 'opencomp-updater' "$ROOT_DIR/scripts/build-iso.sh" || fail "updater is not bundled in ISO"
 grep -q 'opencomp-boot-report' "$ROOT_DIR/scripts/build-iso.sh" || fail "boot report is not bundled in ISO"
 grep -q 'getty@tty3.service' "$ROOT_DIR/scripts/build-iso.sh" || fail "rescue TTY is not enabled"
