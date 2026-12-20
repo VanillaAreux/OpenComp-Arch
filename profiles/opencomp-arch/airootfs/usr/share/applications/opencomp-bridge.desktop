@@ -1,8 +1,9 @@
 [Desktop Entry]
 Type=Application
-Name=OpenComp Bridge
-Comment=Run and manage applications from other platforms
+Name=OpenComp App Hub
+Comment=Install and launch Windows, Android, Linux and experimental macOS applications
 Exec=opencomp-bridge
 Icon=opencomp
 Terminal=false
 Categories=System;Utility;
+MimeType=application/x-ms-dos-executable;application/x-msi;application/vnd.android.package-archive;application/vnd.flatpak.ref;application/vnd.appimage;application/x-apple-diskimage;
