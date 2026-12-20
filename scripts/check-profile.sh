@@ -27,6 +27,9 @@ for script in "$ROOT_DIR/scripts/"* "$PROFILE/profiledef.sh"; do
 done
 awk '/^[[:space:]]*($|#)/ { next } $0 !~ /^[a-z0-9@._+-]+$/ { print "invalid package entry on line " NR ": " $0; bad=1 } seen[$0]++ { print "duplicate package on line " NR ": " $0; bad=1 } END { exit bad }' "$PACKAGES" || fail "package list validation failed"
 grep -q '^iso_name="opencomp-arch"$' "$PROFILE/profiledef.sh" || fail "unexpected ISO name"
+[[ -f "$PROFILE/airootfs/etc/sudoers.d/10-opencomp-live" ]] || fail "live sudoers rule is missing"
+grep -qx "opencomp ALL=(ALL:ALL) NOPASSWD: ALL" "$PROFILE/airootfs/etc/sudoers.d/10-opencomp-live" || fail "live opencomp user does not have passwordless sudo"
+grep -qx '/etc/sudoers.d/10-opencomp-live' <(grep -F '/etc/sudoers.d/10-opencomp-live' "$PROFILE/profiledef.sh" | sed -E 's/.*\["([^"]+)"\].*/\1/') || fail "live sudoers permissions are not declared in profile"
 for package in plasma-meta plasma-workspace plasma-desktop kwin plasma-nm plasma-pa powerdevil bluedevil konsole dolphin sddm networkmanager xdg-desktop-portal-kde kdialog qt6-svg xdg-utils archinstall pciutils zram-generator python tk wine winetricks flatpak mesa-utils vulkan-tools libva-utils; do grep -qx "$package" "$PACKAGES" || fail "required package missing: $package"; done
 for forbidden in niri waybar swaybg mako; do ! grep -qx "$forbidden" "$PACKAGES" || fail "Niri component remains in package list: $forbidden"; done
 if find "$PROFILE/airootfs" -iname '*niri*' -o -iname '*waybar*' | grep -q .; then fail "Niri/Waybar configuration remains in live filesystem"; fi
