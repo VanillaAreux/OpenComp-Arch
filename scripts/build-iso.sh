@@ -13,6 +13,19 @@ mkdir -p "$WORK_DIR" "$OUT_DIR"; TEMP_PROFILE="$(mktemp -d)"; trap 'rm -rf -- "$
 echo "Building OpenComp Rust tools..."; (cd "$ROOT_DIR" && cargo build --release --workspace)
 [[ -x "$ROOT_DIR/target/release/ocm" ]] || { echo "Error: OCM engine was not built." >&2; exit 1; }
 cp -a "$RELENG_PROFILE/." "$TEMP_PROFILE/"; install -m 0644 "$PROJECT_PROFILE/profiledef.sh" "$TEMP_PROFILE/profiledef.sh"
+# Some USB controllers enumerate Rufus-written Arch ISO media after the initramfs
+# starts waiting for the ISO9660 device UUID. Give USB storage time to appear
+# on both UEFI systemd-boot and legacy BIOS syslinux paths.
+BOOT_ENTRY_COUNT=0
+while IFS= read -r -d '' boot_entry; do
+  sed -i -E '/^[[:space:]]*(options|APPEND)[[:space:]]/ { /(^|[[:space:]])rootdelay=/! s/$/ rootdelay=10/; }' "$boot_entry"
+  BOOT_ENTRY_COUNT=$((BOOT_ENTRY_COUNT + 1))
+done < <(find "$TEMP_PROFILE" -type f \\\n  \\( -path '*/syslinux/*' -o -path '*/loader/entries/*' \\) \\\n  \\( -name '*.cfg' -o -name '*.conf' \\) -print0)
+if [[ "$BOOT_ENTRY_COUNT" -eq 0 ]]; then
+  echo "Error: no Archiso BIOS/UEFI boot entries were found to apply the USB startup delay." >&2
+  exit 1
+fi
+echo "Applied a 10-second USB device discovery delay to $BOOT_ENTRY_COUNT boot configuration file(s)."
 # Wine is provided by Arch multilib; enable that repository in the ISO build profile.
 sed -i '/^#\[multilib\]/,/^#Include/s/^#//' "$TEMP_PROFILE/pacman.conf"
 cat "$RELENG_PROFILE/packages.x86_64" "$PROJECT_PROFILE/packages.opencomp.x86_64" | awk 'NF && !/^#/ && !seen[$0]++ { print }' > "$TEMP_PROFILE/packages.x86_64"
