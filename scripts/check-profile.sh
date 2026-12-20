@@ -25,7 +25,7 @@ for script in "$ROOT_DIR/scripts/"* "$PROFILE/profiledef.sh"; do
 done
 awk '/^[[:space:]]*($|#)/ { next } $0 !~ /^[a-z0-9@._+-]+$/ { print "invalid package entry on line " NR ": " $0; bad=1 } seen[$0]++ { print "duplicate package on line " NR ": " $0; bad=1 } END { exit bad }' "$PACKAGES" || fail "package list validation failed"
 grep -q '^iso_name="opencomp-arch"$' "$PROFILE/profiledef.sh" || fail "unexpected ISO name"
-for package in niri waybar fuzzel foot sddm networkmanager xdg-desktop-portal-gnome xwayland-satellite gnome-keyring kdialog qt6-svg xdg-utils archinstall pciutils zram-generator python tk wine winetricks flatpak mesa-utils vulkan-tools libva-utils; do grep -qx "$package" "$PACKAGES" || fail "required package missing: $package"; done
+for package in niri waybar fuzzel foot sddm networkmanager xdg-desktop-portal-gnome xwayland-satellite gnome-keyring kdialog qt6-svg xdg-utils archinstall pciutils zram-generator python tk wine winetricks flatpak mesa-utils vulkan-tools libva-utils nvidia-open nvidia-utils nvidia-prime nvidia-settings; do grep -qx "$package" "$PACKAGES" || fail "required package missing: $package"; done
 grep -q '4194304' "$ROOT_DIR/scripts/opencomp-installer" || fail "4 GiB memory floor missing"
 grep -q 'nvidia-open' "$ROOT_DIR/scripts/opencomp-driver-assistant" || fail "NVIDIA recommendation missing"
 grep -q 'opencomp-updater' "$ROOT_DIR/scripts/build-iso.sh" || fail "updater is not bundled in ISO"
