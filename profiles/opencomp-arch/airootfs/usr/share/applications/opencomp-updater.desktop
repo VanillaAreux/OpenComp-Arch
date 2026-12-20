@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=OpenComp Updater
+Comment=Update OpenComp applications, desktop tools, firmware, and Arch packages
+Exec=opencomp-updater
+Icon=system-software-update
+Terminal=false
+Categories=System;Settings;
