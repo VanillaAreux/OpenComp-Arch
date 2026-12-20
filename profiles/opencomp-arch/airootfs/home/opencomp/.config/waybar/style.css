@@ -1,62 +1,126 @@
 * {
+  border: none;
+  border-radius: 0;
   font-family: "Noto Sans", "DejaVu Sans", sans-serif;
-  font-size: 11px;
+  font-size: 12px;
+  font-weight: 500;
   min-height: 0;
 }
+
 window#waybar {
-  background: rgba(16, 17, 22, 0.97);
-  color: #f4f3f1;
-  border: 1px solid rgba(255, 120, 56, 0.34);
-  border-radius: 14px;
+  background: transparent;
+  color: #ececf1;
 }
-#custom-launcher {
-  color: #171310;
-  background: #ff7838;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.6px;
-  border-radius: 10px;
-  margin: 5px 4px;
+
+#custom-launcher,
+#workspaces,
+#window,
+#clock,
+#network,
+#bluetooth,
+#pulseaudio,
+#backlight,
+#battery,
+#tray {
+  background: #191c23;
+  margin: 4px 3px;
   padding: 0 13px;
+  border: 1px solid #2b303a;
 }
-#workspaces, #window, #clock, #network, #bluetooth, #pulseaudio,
-#backlight, #battery, #tray {
-  padding: 0 11px;
+
+#custom-launcher {
+  color: #17120f;
+  background: #ff8752;
+  border-color: #ff8752;
+  border-radius: 13px;
+  margin-left: 2px;
+  padding: 0 17px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+#workspaces {
+  padding: 0 5px;
+  border-radius: 13px;
+}
+
+#workspaces button {
+  color: #858b98;
+  background: transparent;
+  padding: 0 10px;
   margin: 5px 2px;
   border-radius: 9px;
+  transition: background 150ms ease, color 150ms ease;
 }
-#workspaces {
-  background: #20242d;
-  padding: 0 4px;
-}
-#workspaces button {
-  color: #9ba2ad;
-  padding: 0 9px;
-  margin: 3px 2px;
-  border-radius: 7px;
-  transition: background 120ms ease, color 120ms ease;
-}
+
 #workspaces button:hover {
-  background: #303641;
+  color: #ffffff;
+  background: #2b303a;
   box-shadow: none;
 }
+
 #workspaces button.active {
-  color: #fff8f3;
-  background: #a84925;
+  color: #fff7f1;
+  background: #a94e2e;
 }
-#window { color: #c6c9d0; }
+
+#window {
+  color: #aeb4c0;
+  border-color: transparent;
+  background: transparent;
+}
+
 #clock {
-  color: #fff4ec;
-  background: #20242d;
+  color: #f2eee9;
+  background: #20242c;
+  border-color: #343945;
+  border-radius: 13px;
   font-weight: 700;
-  padding: 0 15px;
+  padding: 0 18px;
 }
-#network, #bluetooth, #pulseaudio, #backlight, #battery {
-  color: #c7cbd2;
-  background: rgba(32, 36, 45, 0.72);
+
+#network,
+#bluetooth,
+#pulseaudio,
+#backlight,
+#battery,
+#tray {
+  color: #c6cad3;
+  border-radius: 12px;
 }
-#network.disconnected, #pulseaudio.muted, #battery.critical {
-  color: #ff9b70;
+
+#network:hover,
+#bluetooth:hover,
+#pulseaudio:hover,
+#backlight:hover,
+#battery:hover {
+  color: #ffffff;
+  background: #252a33;
 }
-#battery.warning { color: #f4c27b; }
-#tray { padding-right: 12px; }
+
+#network.disconnected,
+#pulseaudio.muted,
+#battery.critical {
+  color: #ff9877;
+}
+
+#battery.warning {
+  color: #f3c77e;
+}
+
+#battery.charging {
+  color: #a9d7b0;
+}
+
+#tray {
+  padding-right: 14px;
+  margin-right: 2px;
+}
+
+tooltip {
+  color: #f1f1f4;
+  background: #20242c;
+  border: 1px solid #414754;
+  border-radius: 10px;
+}
