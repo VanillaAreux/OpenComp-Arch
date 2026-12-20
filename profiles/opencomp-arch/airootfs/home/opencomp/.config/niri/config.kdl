@@ -1,4 +1,4 @@
-// OpenComp Niri configuration. Super is the main modifier.
+// OpenComp Niri workspace. Super is the main modifier.
 prefer-no-csd
 spawn-at-startup "waybar"
 spawn-at-startup "mako"
@@ -12,7 +12,7 @@ input {
     touchpad { tap; natural-scroll; }
 }
 layout {
-    gaps 10
+    gaps 12
     center-focused-column "never"
     default-column-width { proportion 0.5; }
     preset-column-widths {
@@ -23,12 +23,22 @@ layout {
     }
 }
 binds {
+    // OpenComp quick actions
+    Mod+Shift+Space { spawn "opencomp-app" "home"; }
+    Mod+Comma { spawn "opencomp-app" "settings"; }
+    Mod+N { spawn "opencomp-app" "notes"; }
+    Mod+M { spawn "opencomp-app" "monitor"; }
+    Mod+Shift+B { spawn "opencomp-bridge"; }
+
+    // Everyday apps
     Mod+Return { spawn "foot"; }
     Mod+Space { spawn "fuzzel"; }
     Mod+E { spawn "dolphin"; }
     Mod+B { spawn "firefox"; }
     Mod+P { spawn "pavucontrol"; }
     Mod+Q { close-window; }
+
+    // Window layout and navigation
     Mod+F { maximize-column; }
     Mod+V { toggle-window-floating; }
     Mod+S { toggle-overview; }
