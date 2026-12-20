@@ -9,14 +9,14 @@ required=(
  "$ROOT_DIR/scripts/ocm-manager" "$ROOT_DIR/scripts/opencomp-welcome"
  "$ROOT_DIR/scripts/opencomp-installer" "$ROOT_DIR/scripts/opencomp-hardware-report"
  "$ROOT_DIR/scripts/opencomp-driver-assistant" "$ROOT_DIR/scripts/opencomp-app"
- "$ROOT_DIR/scripts/opencomp-bridge" "$ROOT_DIR/scripts/opencomp-updater"
+ "$ROOT_DIR/scripts/opencomp-bridge" "$ROOT_DIR/scripts/opencomp-updater" "$ROOT_DIR/scripts/opencomp-boot-report"
  "$ROOT_DIR/scripts/install-system.sh" "$ROOT_DIR/apps/opencomp_apps.py"
  "$ROOT_DIR/apps/opencomp_bridge.py" "$ROOT_DIR/assets/branding/opencomp-symbol.svg"
  "$PROFILE/airootfs/usr/share/applications/opencomp-updater.desktop"
  "$PROFILE/airootfs/usr/share/applications/opencomp-installer.desktop"
  "$PROFILE/airootfs/usr/share/applications/opencomp-driver-assistant.desktop"
  "$PROFILE/airootfs/usr/share/applications/opencomp-bridge.desktop"
- "$PROFILE/airootfs/etc/systemd/zram-generator.conf"
+ "$PROFILE/airootfs/etc/systemd/zram-generator.conf" "$PROFILE/airootfs/etc/systemd/system/opencomp-boot-report.service" "$PROFILE/airootfs/etc/systemd/system/opencomp-graphics-rescue.service" "$PROFILE/airootfs/etc/systemd/system/sddm.service.d/10-opencomp-rescue.conf"
 )
 for path in "${required[@]}"; do [[ -f "$path" ]] || fail "missing required file: $path"; done
 for script in "$ROOT_DIR/scripts/"* "$PROFILE/profiledef.sh"; do
@@ -29,6 +29,8 @@ for package in niri waybar fuzzel foot sddm networkmanager xdg-desktop-portal-gn
 grep -q '4194304' "$ROOT_DIR/scripts/opencomp-installer" || fail "4 GiB memory floor missing"
 grep -q 'nvidia-open' "$ROOT_DIR/scripts/opencomp-driver-assistant" || fail "NVIDIA recommendation missing"
 grep -q 'opencomp-updater' "$ROOT_DIR/scripts/build-iso.sh" || fail "updater is not bundled in ISO"
+grep -q 'opencomp-boot-report' "$ROOT_DIR/scripts/build-iso.sh" || fail "boot report is not bundled in ISO"
+grep -q 'getty@tty3.service' "$ROOT_DIR/scripts/build-iso.sh" || fail "rescue TTY is not enabled"
 grep -q 'opencomp-updater' "$ROOT_DIR/scripts/install-system.sh" || fail "updater is not installed on target systems"
 grep -q 'updater)' "$ROOT_DIR/scripts/opencomp-welcome" || fail "updater is missing from welcome menu"
 python3 -c "from pathlib import Path; [compile(p.read_text(), str(p), 'exec') for p in (Path('$ROOT_DIR/apps/opencomp_apps.py'), Path('$ROOT_DIR/apps/opencomp_bridge.py'))]" || fail "Python syntax check failed"
