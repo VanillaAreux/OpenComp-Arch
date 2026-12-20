@@ -42,5 +42,5 @@ grep -q 'DisplayServer=wayland' "$ROOT_DIR/scripts/install-system.sh" || fail "P
 grep -q 'plasma-meta' "$ROOT_DIR/scripts/opencomp-updater" || fail "updater does not install Plasma"
 python3 -c "from pathlib import Path; [compile(p.read_text(), str(p), 'exec') for p in (Path('$ROOT_DIR/apps/opencomp_apps.py'), Path('$ROOT_DIR/apps/opencomp_bridge.py'))]" || fail "Python syntax check failed"
 grep -q 'Plasma' "$ROOT_DIR/scripts/opencomp-welcome" || fail "welcome screen does not identify Plasma"
-grep -qx "Session=plasmawayland.desktop" "$PROFILE/airootfs/etc/sddm.conf.d/opencomp-autologin.conf" || fail "live SDDM autologin is not set to Plasma Wayland"
+grep -qx "Session=plasma.desktop" "$PROFILE/airootfs/etc/sddm.conf.d/opencomp-autologin.conf" || fail "live SDDM autologin does not use the current Arch Plasma Wayland session name"
 echo "OpenComp Plasma-only profile checks passed."
