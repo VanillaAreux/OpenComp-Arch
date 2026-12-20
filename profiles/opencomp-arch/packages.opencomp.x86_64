@@ -9,7 +9,6 @@ arch-install-scripts
 archinstall
 sudo
 networkmanager
-network-manager-applet
 iwd
 plasma-meta
 plasma-workspace
@@ -37,7 +36,7 @@ kdegraphics-thumbnailers
 xdg-desktop-portal
 xdg-desktop-portal-gtk
 gnome-keyring
-polkit-gnome
+polkit-kde-agent
 sddm
 dolphin
 firefox
@@ -56,21 +55,8 @@ noto-fonts-emoji
 python
 tk
 ttf-dejavu
-pavucontrol
-blueman
 loupe
 mpv
-gnome-calculator
-gnome-calendar
-gnome-characters
-gnome-clocks
-gnome-disk-utility
-gnome-font-viewer
-gnome-logs
-gnome-system-monitor
-gnome-text-editor
-file-roller
-evince
 baobab
 seahorse
 nm-connection-editor
@@ -116,8 +102,6 @@ git
 curl
 brightnessctl
 playerctl
-grim
-slurp
 # OpenComp Bridge: Windows compatibility and Flatpak app support.
 wine
 winetricks
