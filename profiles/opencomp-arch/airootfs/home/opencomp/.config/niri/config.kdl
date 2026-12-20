@@ -1,9 +1,0 @@
-// OpenComp keeps Niri's built-in defaults for navigation and window behavior.
-// Only desktop services are added here. This avoids stale or version-sensitive
-// custom keybinds and layout options breaking the entire session.
-spawn-at-startup "waybar"
-spawn-at-startup "mako"
-spawn-at-startup "swaybg" "-c" "#111318"
-spawn-at-startup "nm-applet" "--indicator"
-spawn-at-startup "/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1"
-spawn-at-startup "opencomp-welcome" "--once"
