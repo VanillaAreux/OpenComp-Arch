@@ -1,2 +1,2 @@
-# Passwordless sudo is limited to the disposable live-session user.
-%wheel ALL=(ALL:ALL) NOPASSWD: ALL
+# Passwordless sudo is limited to the disposable live-session account.
+opencomp ALL=(ALL:ALL) NOPASSWD: ALL
