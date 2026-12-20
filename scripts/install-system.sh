@@ -11,6 +11,17 @@ echo "Installing KDE Plasma, OpenComp integration, Bridge runtimes, and applicat
 sed -i '/^#\[multilib\]/,/^#Include/s/^#//' /etc/pacman.conf
 pacman -Syu --needed --noconfirm adw-gtk-theme ark baobab base-devel bluez bluez-utils blueman plasma-meta plasma-workspace plasma-desktop kwin plasma-nm plasma-pa powerdevil bluedevil plasma-systemmonitor plasma-disks partitionmanager spectacle gwenview okular kcalc konsole kde-gtk-config breeze-gtk sddm-kcm xdg-desktop-portal-kde kio-admin ffmpegthumbs kdegraphics-thumbnailers cups cups-filters ipp-usb sane avahi nss-mdns fwupd acpid iio-sensor-proxy libinput v4l-utils breeze brightnessctl cargo dconf dolphin evince file-roller firefox git gnome-calculator gnome-calendar gnome-characters gnome-clocks gnome-disk-utility gnome-font-viewer gnome-logs gnome-system-monitor gnome-text-editor grim iwd kdialog kate loupe mpv networkmanager network-manager-applet nm-connection-editor noto-fonts python tk noto-fonts-emoji papirus-icon-theme pavucontrol pipewire pipewire-alsa pipewire-pulse playerctl polkit-gnome power-profiles-daemon qt6-svg qt6-wayland rust seahorse sddm sudo wayland zram-generator thermald ttf-dejavu vulkan-intel vulkan-radeon mesa-utils vulkan-tools libva-utils intel-media-driver libva-mesa-driver xdg-desktop-portal-gnome xwayland-satellite gnome-keyring wireplumber xdg-desktop-portal xdg-desktop-portal-gtk xdg-utils xorg-xwayland pciutils sof-firmware gsettings-desktop-schemas curl intel-ucode wine winetricks flatpak shared-mime-info desktop-file-utils
 
+# Remove obsolete desktop packages and configuration on upgrades.
+legacy_desktop=()
+for package in niri waybar; do
+  if pacman -Qq "$package" >/dev/null 2>&1; then legacy_desktop+=("$package"); fi
+done
+if ((${#legacy_desktop[@]})); then pacman -Rns --noconfirm "${legacy_desktop[@]}"; fi
+for home in /home/*; do
+  [[ -d "$home/.config" ]] || continue
+  rm -rf -- "$home/.config/niri" "$home/.config/waybar"
+done
+
 echo "Applying OpenComp operating-system identity..."
 cat > /usr/lib/os-release <<'OSRELEASE'
 NAME="OpenComp Arch"
@@ -35,6 +46,9 @@ install -D -m 0644 "$PROFILE/usr/share/wallpapers/OpenComp-Ember/contents/images
 install -D -m 0644 "$PROFILE/etc/motd" /etc/motd
 install -D -m 0644 "$PROFILE/etc/issue" /etc/issue
 install -D -m 0644 "$PROFILE/etc/environment.d/90-opencomp-theme.conf" /etc/environment.d/90-opencomp-theme.conf
+install -D -m 0644 "$PROFILE/etc/xdg/kdeglobals" /etc/xdg/kdeglobals
+install -D -m 0644 "$PROFILE/etc/xdg/plasma-org.kde.plasma.desktop-appletsrc" /etc/xdg/plasma-org.kde.plasma.desktop-appletsrc
+install -D -m 0644 "$PROFILE/usr/share/color-schemes/OpenComp-Ember.colors" /usr/share/color-schemes/OpenComp-Ember.colors
 install -D -m 0644 "$PROFILE/etc/skel/.config/gtk-3.0/settings.ini" /etc/skel/.config/gtk-3.0/settings.ini
 install -D -m 0644 "$PROFILE/etc/skel/.config/gtk-4.0/settings.ini" /etc/skel/.config/gtk-4.0/settings.ini
 for app in opencomp-installer opencomp-welcome opencomp-driver-assistant opencomp-ocm-manager opencomp-home opencomp-settings opencomp-store opencomp-monitor opencomp-notes opencomp-bridge opencomp-updater; do
