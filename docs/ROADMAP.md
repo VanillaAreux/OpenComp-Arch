@@ -22,7 +22,7 @@ A milestone is not complete merely because its files exist; it needs a build, te
 ### 0.2 - Usable development edition
 - [x] Establish the first branded desktop defaults.
 - [x] Add a first-run welcome screen and system information page.
-- [ ] Add visual first-run configuration for accounts, updates, and power settings.
+- [ ] Add visual first-run configuration for accounts, updates, and power settings.\n- [x] Give the Niri desktop a coordinated Ember panel, focused launcher, and app-specific quick keys.\n- [x] Polish the original Home, Settings, Store, Monitor, and Notes applications around a shared visual system.\n- [ ] Add integration tests for the desktop apps and test the complete first-boot experience.
 - [ ] Establish reproducible build metadata and signed checksums.
 
 ### 0.3 - Installation and recovery
