@@ -20,8 +20,15 @@ cp -a "$PROJECT_PROFILE/airootfs/." "$TEMP_PROFILE/airootfs/"
 # The airootfs overlay is copied before pacstrap installs packages. The
 # shared-mime-info and desktop-file-utils package hooks register these files
 # after installation, so do not run their tools inside the pre-package overlay.
-# Never block boot waiting for NTP before the user can connect to Wi-Fi.
+# Make the live graphical session the actual boot target. Do not rely on
+# an upstream Archiso default, which can leave the machine at a text-only
+# target after kernel initialization and look like a frozen black screen.
+install -d "$TEMP_PROFILE/airootfs/etc/systemd/system/graphical.target.wants"
 install -d "$TEMP_PROFILE/airootfs/etc/systemd/system/multi-user.target.wants"
+ln -sfn /usr/lib/systemd/system/graphical.target "$TEMP_PROFILE/airootfs/etc/systemd/system/default.target"
+ln -sfn /usr/lib/systemd/system/sddm.service "$TEMP_PROFILE/airootfs/etc/systemd/system/graphical.target.wants/sddm.service"
+ln -sfn /usr/lib/systemd/system/NetworkManager.service "$TEMP_PROFILE/airootfs/etc/systemd/system/multi-user.target.wants/NetworkManager.service"
+# Never block boot waiting for NTP before the user can connect to Wi-Fi.
 ln -sfn /dev/null "$TEMP_PROFILE/airootfs/etc/systemd/system/systemd-time-wait-sync.service"
 ln -sfn /usr/lib/systemd/system/systemd-timesyncd.service "$TEMP_PROFILE/airootfs/etc/systemd/system/multi-user.target.wants/systemd-timesyncd.service"
 install -D -m 0755 "$ROOT_DIR/target/release/ocm" "$TEMP_PROFILE/airootfs/usr/bin/ocm"
