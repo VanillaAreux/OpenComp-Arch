@@ -24,7 +24,7 @@ Four gigabytes is the floor, not the comfortable target. Niri is lightweight, bu
 - 1920 × 1080 display.
 - Wi-Fi or Ethernet with Linux-supported firmware and drivers.
 
-A dedicated GPU is not required for the desktop.
+A dedicated GPU is not required for the desktop. OpenComp also includes support components for common USB peripherals, printers, scanners, laptop sensors, and firmware update discovery where supported by the device vendor.
 
 ## Hardware detection and drivers
 
