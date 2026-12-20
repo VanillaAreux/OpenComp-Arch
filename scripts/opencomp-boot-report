@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+set -u
+OUT=/var/log/opencomp-boot-report.txt
+mkdir -p /var/log
+{
+ echo "OpenComp boot diagnostics"
+ date -Is
+ echo
+ echo "== System =="
+ uname -a
+ cat /etc/os-release 2>/dev/null || true
+ echo
+ echo "== Boot target and failed units =="
+ systemctl get-default 2>&1 || true
+ systemctl --failed --no-pager 2>&1 || true
+ echo
+ echo "== Display manager =="
+ systemctl status sddm --no-pager -l 2>&1 || true
+ echo
+ echo "== Graphics devices =="
+ lspci -nnk 2>&1 | grep -A4 -Ei 'VGA compatible controller|3D controller|Display controller' || true
+ echo
+ echo "== NVIDIA =="
+ lspci -nnk 2>&1 | grep -A5 -i nvidia || true
+ nvidia-smi 2>&1 || true
+ echo
+ echo "== DRM devices =="
+ for f in /sys/class/drm/card*/device/uevent; do [ -r "$f" ] && { echo "-- $f"; cat "$f"; }; done
+ echo
+ echo "== Kernel graphics messages =="
+ dmesg 2>&1 | grep -Ei 'nvidia|nouveau|drm|gpu|firmware|modeset|sddm|niri' | tail -n 180 || true
+ echo
+ echo "== SDDM journal =="
+ journalctl -b -u sddm --no-pager -n 160 2>&1 || true
+ echo
+ echo "== Recent errors =="
+ journalctl -b -p err --no-pager -n 120 2>&1 || true
+} >"$OUT" 2>&1
+chmod 0644 "$OUT"
