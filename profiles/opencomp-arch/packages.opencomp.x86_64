@@ -96,10 +96,6 @@ libva-mesa-driver
 vulkan-intel
 vulkan-radeon
 # NVIDIA Turing+ support (includes GTX 16-series and RTX GPUs).
-nvidia-open
-nvidia-utils
-nvidia-prime
-nvidia-settings
 git
 curl
 brightnessctl
