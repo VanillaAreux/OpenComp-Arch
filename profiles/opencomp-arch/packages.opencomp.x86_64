@@ -20,6 +20,9 @@ swaybg
 wl-clipboard
 xdg-desktop-portal
 xdg-desktop-portal-gtk
+xdg-desktop-portal-gnome
+xwayland-satellite
+gnome-keyring
 polkit-gnome
 sddm
 dolphin
