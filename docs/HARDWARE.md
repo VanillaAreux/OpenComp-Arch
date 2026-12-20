@@ -1,6 +1,6 @@
 # OpenComp hardware requirements
 
-OpenComp targets 64-bit Intel and AMD x86_64 desktops and laptops. It uses the Niri scrollable-tiling Wayland compositor.
+OpenComp targets 64-bit Intel and AMD x86_64 desktops and laptops. It uses KDE Plasma on Wayland.
 
 ## Minimum requirements
 
@@ -14,7 +14,7 @@ OpenComp targets 64-bit Intel and AMD x86_64 desktops and laptops. It uses the N
 | Display | 1280 × 720 |
 | Network | Internet connection for installation and updates |
 
-Four gigabytes is the floor, not the comfortable target. Niri is lightweight, but browsers and desktop applications still use memory. OpenComp configures zram to reduce memory pressure. Eight gigabytes or more is recommended.
+Four gigabytes is the floor, not the comfortable target. Plasma is configurable and feature-rich, but browsers and desktop applications still use memory. OpenComp configures zram to reduce memory pressure. Eight gigabytes or more is recommended.
 
 ## Recommended requirements
 
@@ -28,7 +28,7 @@ A dedicated GPU is not required for the desktop. OpenComp also includes support 
 
 ## Hardware detection and drivers
 
-OpenComp includes **Driver Assistant** and **OpenComp Updater** in the application launcher. The updater refreshes Arch packages and OpenComp components, backs up personal settings, and places refreshed Niri/Waybar defaults beside existing files instead of overwriting them. It reads PCI and USB hardware information, shows detected graphics and network adapters, and proposes conservative firmware and graphics packages.
+OpenComp includes **Driver Assistant** and **OpenComp Updater** in the application launcher. The updater refreshes Arch packages and OpenComp components, backs up personal settings, and places refreshed Plasma desktop defaults beside existing files instead of overwriting them. It reads PCI and USB hardware information, shows detected graphics and network adapters, and proposes conservative firmware and graphics packages.
 
 - Intel graphics: Mesa, Vulkan Intel, and Intel media acceleration.
 - AMD graphics: Mesa, Vulkan Radeon, and Mesa video acceleration.
