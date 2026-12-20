@@ -1,53 +1,65 @@
 {
   "layer": "top",
   "position": "top",
-  "height": 42,
-  "spacing": 5,
-  "margin-top": 7,
-  "margin-left": 10,
-  "margin-right": 10,
+  "height": 48,
+  "spacing": 0,
+  "margin-top": 10,
+  "margin-left": 12,
+  "margin-right": 12,
   "modules-left": ["custom/launcher", "niri/workspaces", "niri/window"],
   "modules-center": ["clock"],
   "modules-right": ["network", "bluetooth", "pulseaudio", "backlight", "battery", "tray"],
   "custom/launcher": {
-    "format": "  OPENCOMP  /  ",
+    "format": "  ◈  OPENCOMP",
     "tooltip": false,
     "on-click": "opencomp-app home",
     "on-click-right": "fuzzel"
   },
-  "niri/workspaces": {"format": "{index}", "disable-scroll": false},
-  "niri/window": {"format": "{title}", "max-length": 42, "separate-outputs": true},
+  "niri/workspaces": {
+    "format": "{index}",
+    "disable-scroll": false,
+    "all-outputs": false
+  },
+  "niri/window": {
+    "format": "{title}",
+    "max-length": 38,
+    "separate-outputs": true
+  },
   "clock": {
-    "format": "{:%a  %d %b   |   %I:%M %p}",
+    "format": " {:%a, %b %d}   ·   {:%I:%M %p} ",
     "tooltip": true,
     "tooltip-format": "{:%A, %B %d, %Y}"
   },
   "network": {
-    "format-wifi": "WIFI  {signalStrength}%",
-    "format-ethernet": "LAN",
-    "format-disconnected": "OFFLINE",
+    "format-wifi": " 󰤨  {signalStrength}% ",
+    "format-ethernet": " 󰈀  LAN ",
+    "format-disconnected": " 󰤭  ",
     "tooltip-format": "{ifname}: {ipaddr}",
     "on-click": "nm-connection-editor"
   },
   "bluetooth": {
-    "format": "BT  {status}",
-    "format-disabled": "BT  OFF",
-    "format-connected": "BT  {num_connections}",
+    "format": " 󰂯 ",
+    "format-disabled": " 󰂲 ",
+    "format-off": " 󰂲 ",
+    "format-connected": " 󰂱 {num_connections} ",
     "on-click": "blueman-manager"
   },
   "pulseaudio": {
-    "format": "VOL  {volume}%",
-    "format-muted": "MUTED",
+    "format": " 󰕾 {volume}% ",
+    "format-muted": " 󰖁 ",
     "on-click": "pavucontrol",
     "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
     "scroll-step": 5
   },
-  "backlight": {"format": "LUMA  {percent}%"},
+  "backlight": {
+    "format": " 󰃟 {percent}% ",
+    "tooltip": true
+  },
   "battery": {
-    "format": "BAT  {capacity}%",
-    "format-charging": "POWER  {capacity}%",
+    "format": " 󰁹 {capacity}% ",
+    "format-charging": " 󰂄 {capacity}% ",
     "states": {"warning": 25, "critical": 10},
     "tooltip": true
   },
-  "tray": {"spacing": 9}
+  "tray": {"spacing": 10}
 }
