@@ -2,7 +2,7 @@
 Type=Application
 Name=OpenComp App Hub
 Comment=Install and launch Windows, Android, Linux and experimental macOS applications
-Exec=opencomp-bridge
+Exec=opencomp-bridge --open %f
 Icon=opencomp
 Terminal=false
 Categories=System;Utility;
