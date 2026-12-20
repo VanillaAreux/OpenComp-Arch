@@ -17,9 +17,16 @@ for package in niri waybar; do
   if pacman -Qq "$package" >/dev/null 2>&1; then legacy_desktop+=("$package"); fi
 done
 if ((${#legacy_desktop[@]})); then pacman -Rns --noconfirm "${legacy_desktop[@]}"; fi
+LEGACY_BACKUP="/var/backups/opencomp-desktop-migration/$(date +%Y%m%d-%H%M%S)"
 for home in /home/*; do
   [[ -d "$home/.config" ]] || continue
-  rm -rf -- "$home/.config/niri" "$home/.config/waybar"
+  user=$(basename "$home")
+  for cfg in niri waybar; do
+    [[ -e "$home/.config/$cfg" ]] || continue
+    install -d -m 0700 "$LEGACY_BACKUP"
+    tar -czf "$LEGACY_BACKUP/$user-$cfg.tar.gz" -C "$home/.config" "$cfg"
+    rm -rf -- "$home/.config/$cfg"
+  done
 done
 
 echo "Applying OpenComp operating-system identity..."
