@@ -3,13 +3,13 @@ set -Eeuo pipefail
 ROOT_DIR="$(cd -- "$(dirname -- "$0")/.." && pwd)"
 PROFILE="$ROOT_DIR/profiles/opencomp-arch/airootfs"
 if [[ "$EUID" -ne 0 ]]; then echo "Run this script inside sudo: sudo ./scripts/install-system.sh" >&2; exit 1; fi
-if [[ ! -f /etc/arch-release || -d /run/archiso ]]; then echo "Run this script inside the installed Arch-based system, not from the live USB." >&2; exit 1; fi
+if [[ ! -f /etc/arch-release || ( -d /run/archiso && "${OPENCOMP_INSTALL_IN_CHROOT:-0}" != "1" ) ]]; then echo "Run this script inside the installed Arch-based system, not from the live USB." >&2; exit 1; fi
 if [[ ! -f "$PROFILE/etc/motd" ]]; then echo "OpenComp assets are missing. Run the script from the repository root." >&2; exit 1; fi
 
 echo "Installing KDE Plasma, OpenComp integration, Bridge runtimes, and application suite..."
 # Wine is hosted in Arch multilib. Enable it before resolving Bridge packages.
 sed -i '/^#\[multilib\]/,/^#Include/s/^#//' /etc/pacman.conf
-pacman -Syu --needed --noconfirm adw-gtk-theme ark baobab base-devel bluez bluez-utils plasma-meta plasma-workspace plasma-desktop kwin plasma-nm plasma-pa powerdevil bluedevil plasma-systemmonitor plasma-disks partitionmanager spectacle gwenview okular kcalc konsole kde-gtk-config breeze-gtk sddm-kcm xdg-desktop-portal-kde kio-admin ffmpegthumbs kdegraphics-thumbnailers cups cups-filters ipp-usb sane avahi nss-mdns fwupd acpid iio-sensor-proxy libinput v4l-utils breeze brightnessctl cargo dconf dolphin firefox git iwd kdialog kate loupe mpv networkmanager  noto-fonts python tk noto-fonts-emoji papirus-icon-theme pipewire pipewire-alsa pipewire-pulse playerctl polkit-kde-agent power-profiles-daemon qt6-svg qt6-wayland rust seahorse sddm sudo wayland zram-generator thermald ttf-dejavu vulkan-intel vulkan-radeon mesa-utils vulkan-tools libva-utils intel-media-driver libva-mesa-driver gnome-keyring wireplumber xdg-desktop-portal xdg-desktop-portal-gtk xdg-utils xorg-xwayland pciutils sof-firmware gsettings-desktop-schemas curl intel-ucode wine winetricks flatpak shared-mime-info desktop-file-utils
+pacman -Syu --needed --noconfirm bluez bluez-utils systemd-timesyncd adw-gtk-theme ark baobab base-devel bluez bluez-utils plasma-meta plasma-workspace plasma-desktop kwin plasma-nm plasma-pa powerdevil bluedevil plasma-systemmonitor plasma-disks partitionmanager spectacle gwenview okular kcalc konsole kde-gtk-config breeze-gtk sddm-kcm xdg-desktop-portal-kde kio-admin ffmpegthumbs kdegraphics-thumbnailers cups cups-filters ipp-usb sane avahi nss-mdns fwupd acpid iio-sensor-proxy libinput v4l-utils breeze brightnessctl cargo dconf dolphin firefox git iwd kdialog kate loupe mpv networkmanager  noto-fonts python tk noto-fonts-emoji papirus-icon-theme pipewire pipewire-alsa pipewire-pulse playerctl polkit-kde-agent power-profiles-daemon qt6-svg qt6-wayland rust seahorse sddm sudo wayland zram-generator thermald ttf-dejavu vulkan-intel vulkan-radeon mesa-utils vulkan-tools libva-utils intel-media-driver libva-mesa-driver gnome-keyring wireplumber xdg-desktop-portal xdg-desktop-portal-gtk xdg-utils xorg-xwayland pciutils sof-firmware gsettings-desktop-schemas curl intel-ucode wine winetricks flatpak shared-mime-info desktop-file-utils
 
 # Remove obsolete desktop packages and configuration on upgrades.
 legacy_desktop=()
@@ -95,8 +95,8 @@ install -D -m 0755 "$ROOT_DIR/scripts/opencomp-hardware-report" /usr/local/bin/o
 install -D -m 0755 "$ROOT_DIR/scripts/opencomp-installer" /usr/local/bin/opencomp-installer
 install -D -m 0755 "$ROOT_DIR/scripts/opencomp-driver-assistant" /usr/local/bin/opencomp-driver-assistant
 
-systemctl mask systemd-time-wait-sync.service
-systemctl enable NetworkManager.service systemd-timesyncd.service bluetooth.service cups.service avahi-daemon.service acpid.service sddm.service power-profiles-daemon.service thermald.service fstrim.timer
+systemctl --root=/ mask systemd-time-wait-sync.service
+systemctl --root=/ enable NetworkManager.service systemd-timesyncd.service bluetooth.service cups.service avahi-daemon.service acpid.service sddm.service power-profiles-daemon.service thermald.service fstrim.timer
 
 if [[ -n "${SUDO_USER:-}" && "${SUDO_USER:-root}" != "root" ]] && command -v runuser >/dev/null 2>&1; then
   user_home="$(getent passwd "$SUDO_USER" | cut -d: -f6)"
