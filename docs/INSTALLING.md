@@ -1,51 +1,33 @@
 # Installing OpenComp Arch
 
-OpenComp is an installable Arch-based system with a KDE Plasma Wayland desktop. The initial installer is the official Archinstall guided installer, launched from an OpenComp-branded preflight screen.
+OpenComp boots to a live KDE Plasma desktop with a graphical OpenComp Installer. You do not run Archinstall or manually install a desktop after boot.
 
-## Before you begin
+## Before installing
 
-- Back up files from the laptop.
-- Connect the charger.
-- Prepare a USB drive for the ISO.
-- Make sure the computer has a working internet connection. The installer downloads packages.
-- Read the disk list carefully. The installer never preselects a disk.
+- Back up important files and connect the computer to power.
+- Connect to Wi-Fi or Ethernet from the Plasma network indicator.
+- Boot the USB in UEFI mode. This development release requires Secure Boot to be disabled.
+- For Windows dual boot, use Windows Disk Management first to shrink the Windows volume. Leave at least 40 GiB as unallocated space; do not create or format a new volume in that space.
+- If Windows uses BitLocker, save the recovery key and suspend BitLocker protection before changing boot configuration.
 
-**Selecting an erase-entire-disk layout in the guided installer deletes the data on that disk.** If Windows or personal files are still on the selected drive, do not choose the erase option. The first OpenComp installer does not offer a one-click, tested Windows dual-boot flow. Use manual partitioning only if you understand the existing EFI and Windows partitions and have a backup.
+## Graphical installation
 
-## Start the installer
+1. Open **Install OpenComp** from the desktop.
+2. Choose **Install alongside Windows / existing OS** or **Erase the entire selected drive**.
+3. Select the destination drive.
+4. Enter your username, computer name, password, and timezone.
+5. Review the summary and confirm.
+6. Wait while OpenComp creates its Linux partition, installs the base system, KDE Plasma, the OpenComp desktop, applications, and bootloader.
+7. Remove the USB and reboot.
 
-1. Boot the OpenComp USB in UEFI mode.
-2. Connect to Wi-Fi or Ethernet from the Plasma system tray or with `nmtui`.
-3. Open **Welcome to OpenComp** and choose **Install OpenComp**, or launch **OpenComp Installer** from the Plasma application launcher.
-4. Review the hardware report and detected disks.
-5. The guided Archinstall interface opens in Konsole. Complete the keyboard, mirror, disk, bootloader, user, and profile steps. Choose a minimal/base profile rather than installing a second desktop environment; OpenComp installs KDE Plasma itself. Create your normal user account and grant it administrator (wheel) access. Review the final installation summary carefully before confirming disk changes.
+## Dual boot safety
 
-Archinstall is a text-based guided installer, not a graphical partition editor. Establish the network connection before starting installation.
+The alongside option requires an existing UEFI EFI System Partition and at least 40 GiB of unallocated space on the selected drive. The installer creates a new OpenComp partition only inside that free space and mounts the existing EFI partition without formatting it. It does not shrink NTFS/Windows partitions. GRUB OS detection is enabled to add Windows when it can be detected.
 
-## Automatic OpenComp setup
+If no suitable unallocated space or EFI System Partition is found, the installer stops without formatting existing partitions. Shrink the Windows partition from Windows Disk Management and retry. Never select the erase option for a drive containing data you want to keep.
 
-When Archinstall exits successfully, the OpenComp installer finds the newly installed system mounted at `/mnt`, copies the OpenComp setup payload into it, and runs the OpenComp system installer inside the target. This installs KDE Plasma on Wayland, the Ember desktop defaults and wallpaper, OpenComp identity, OCM, OpenComp apps, NetworkManager, Bluetooth and laptop services, and the curated application suite.
+The erase option repartitions the entire selected drive and permanently deletes its contents. It is a separate choice with a second confirmation.
 
-Keep the computer connected to the internet and power during this stage. Wait for the **OpenComp has been installed successfully** message before removing the USB and rebooting. You do not need to clone the repository or manually run a setup command.
+## Limitations of this development installer
 
-If the setup reports an error, the payload remains at `/opt/opencomp-setup` on the installed system. From a root shell in that system, retry with:
-
-~~~bash
-sudo /opt/opencomp-setup/scripts/install-system.sh
-~~~
-
-## Upgrade an older OpenComp installation
-
-Run the OpenComp Updater from the application launcher and approve the desktop migration. It backs up old Niri and Waybar configuration, removes those desktop packages, installs KDE Plasma, and configures SDDM for the Plasma Wayland session. Personal documents are not removed. Reboot after the migration.
-
-## After installation
-
-- Use the Plasma application launcher to open apps.
-- Open **System Settings** to customize the desktop, display, input, and power behavior.
-- Open **OpenComp Driver Assistant** to review hardware and driver recommendations.
-- Open **OpenComp Module Manager** to inspect and apply .ocm bundles.
-- Keep the system updated with `sudo pacman -Syu`.
-
-## Installer and hardware caveats
-
-The installer is the upstream Archinstall guided TUI, not a graphical partition editor. Test the ISO in a UEFI virtual machine first. The MSI GF63 11SC is an intended laptop target, but suspend, battery, fan, HDMI, webcam, Wi-Fi, Bluetooth, audio, and NVIDIA hybrid graphics still need physical-device testing.
+This is an early UEFI-only installer. It supports a single selected destination drive, reuses an existing EFI partition for dual boot, and requires network access to download packages. It does not automatically resize Windows partitions, handle RAID/LVM layouts, or guarantee Windows detection on every firmware or BitLocker configuration. Test in a virtual machine and keep backups before using real hardware.
