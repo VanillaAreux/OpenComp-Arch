@@ -8,7 +8,7 @@
 
 OpenComp is an x86_64 Linux distribution project, beginning with an Arch-based installable edition using the KDE Plasma Wayland desktop. Its long-term goal is an independent distribution with its own package infrastructure while keeping the system understandable, modular, and user-controlled.
 
-> **Development status:** early development. The live ISO includes a guided installer and an installed-system setup script, but the image has not yet completed full virtual-machine and real-hardware validation. Do not use this project as your primary operating system.
+> **Development status:** early development. The live ISO uses Archinstall for disk partitioning and base installation, then automatically installs the OpenComp desktop and system layer into the target before the first reboot. The image has not yet completed full virtual-machine and real-hardware validation. Do not use this project as your primary operating system.
 
 ## Hardware requirements
 
@@ -30,17 +30,9 @@ Build the ISO on Arch Linux or download the development ISO from GitHub Releases
 
 **Creating the USB with Rufus:** when Rufus asks how to write the image, choose **DD Image mode** (not ISO Image mode). Archiso live media must remain a raw hybrid image so its initramfs can find the ISO9660 volume. If the USB still appears late during startup, the current build also adds a 10-second device-discovery delay to the BIOS and UEFI live boot entries.
 
-The installer launches Archinstall's guided text interface. You choose the destination disk, partitioning, bootloader, account, and base profile. The installer does not select or erase a disk automatically. Choosing an erase-entire-disk layout deletes data on that disk. The first version does not provide a tested one-click Windows dual-boot flow.
+The installer launches Archinstall's guided text interface for disk partitioning, bootloader, user account, and the base system. Choose a minimal/base profile; OpenComp installs KDE Plasma itself. The installer does not select or erase a disk automatically. Choosing an erase-entire-disk layout deletes data on that disk. The first version does not provide a tested one-click Windows dual-boot flow.
 
-After the base install and first boot, connect to the internet and run:
-
-~~~bash
-git clone https://github.com/VanillaAreux/OpenComp-Arch.git
-cd OpenComp-Arch
-sudo ./scripts/install-system.sh
-~~~
-
-This installs KDE Plasma, the OpenComp Ember desktop integration, OCM, OpenComp Updater, and the original OpenComp application suite:
+When Archinstall finishes, the OpenComp installer automatically applies the complete OpenComp system layer to the target installation before you reboot. It installs KDE Plasma, the OpenComp Ember desktop integration, OCM, OpenComp Updater, and the original OpenComp application suite:
 
 - **Updater** installs and maintains Plasma, removes obsolete Niri/Waybar components from older installations after backing up their configuration, updates Arch packages, and refreshes OpenComp apps and tools.
 - **Home** is the Ember workspace dashboard with quick access to system tools and apps.
