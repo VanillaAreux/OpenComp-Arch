@@ -6,7 +6,10 @@ sof-firmware
 amd-ucode
 intel-ucode
 arch-install-scripts
-archinstall
+python-pyqt6
+grub
+os-prober
+efibootmgr
 sudo
 networkmanager
 iwd
@@ -28,7 +31,6 @@ gwenview
 okular
 kcalc
 konsole
-foot
 kde-gtk-config
 breeze-gtk
 sddm-kcm
