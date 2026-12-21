@@ -18,24 +18,21 @@ OpenComp is an installable Arch-based system with a KDE Plasma Wayland desktop. 
 2. Connect to Wi-Fi or Ethernet from the Plasma system tray or with `nmtui`.
 3. Open **Welcome to OpenComp** and choose **Install OpenComp**, or launch **OpenComp Installer** from the Plasma application launcher.
 4. Review the hardware report and detected disks.
-5. The guided Archinstall interface opens in a terminal. Complete its keyboard, mirror, disk, bootloader, user, and profile steps.
-6. Choose a minimal/base profile rather than installing a second desktop environment. Choose **SDDM** if prompted. KDE Plasma is installed by the OpenComp setup script after the base system boots.
-7. Choose a Linux kernel and make a user account with administrator privileges.
-8. Review the final installation summary before confirming disk changes.
+5. The guided Archinstall interface opens in Konsole. Complete the keyboard, mirror, disk, bootloader, user, and profile steps. Choose a minimal/base profile rather than installing a second desktop environment; OpenComp installs KDE Plasma itself. Create your normal user account and grant it administrator (wheel) access. Review the final installation summary carefully before confirming disk changes.
 
 Archinstall is a text-based guided installer, not a graphical partition editor. Establish the network connection before starting installation.
 
-## Apply the OpenComp desktop layer
+## Automatic OpenComp setup
 
-After the base Arch install boots, connect to the internet and run:
+When Archinstall exits successfully, the OpenComp installer finds the newly installed system mounted at `/mnt`, copies the OpenComp setup payload into it, and runs the OpenComp system installer inside the target. This installs KDE Plasma on Wayland, the Ember desktop defaults and wallpaper, OpenComp identity, OCM, OpenComp apps, NetworkManager, Bluetooth and laptop services, and the curated application suite.
+
+Keep the computer connected to the internet and power during this stage. Wait for the **OpenComp has been installed successfully** message before removing the USB and rebooting. You do not need to clone the repository or manually run a setup command.
+
+If the setup reports an error, the payload remains at `/opt/opencomp-setup` on the installed system. From a root shell in that system, retry with:
 
 ~~~bash
-git clone https://github.com/VanillaAreux/OpenComp-Arch.git
-cd OpenComp-Arch
-sudo ./scripts/install-system.sh
+sudo /opt/opencomp-setup/scripts/install-system.sh
 ~~~
-
-This installs KDE Plasma, the OpenComp Ember desktop integration, OCM, common laptop services, and a curated app suite including Dolphin, Firefox, Kate, image and video viewers, Okular, Ark, calculator, system monitor, audio controls, and Bluetooth manager. It also applies the coordinated dark GTK/Qt theme and Papirus icon set. Reboot to enter **Plasma (Wayland)**.
 
 ## Upgrade an older OpenComp installation
 
