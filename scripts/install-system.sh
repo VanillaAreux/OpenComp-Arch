@@ -9,7 +9,41 @@ if [[ ! -f "$PROFILE/etc/motd" ]]; then echo "OpenComp assets are missing. Run t
 echo "Installing KDE Plasma, OpenComp integration, Bridge runtimes, and application suite..."
 # Wine is hosted in Arch multilib. Enable it before resolving Bridge packages.
 sed -i '/^#\[multilib\]/,/^#Include/s/^#//' /etc/pacman.conf
-pacman -Syu --needed --noconfirm bluez bluez-utils systemd-timesyncd adw-gtk-theme ark baobab base-devel bluez bluez-utils plasma-meta plasma-workspace plasma-desktop kwin plasma-nm plasma-pa powerdevil bluedevil plasma-systemmonitor plasma-disks partitionmanager spectacle gwenview okular kcalc konsole kde-gtk-config breeze-gtk sddm-kcm xdg-desktop-portal-kde kio-admin ffmpegthumbs kdegraphics-thumbnailers cups cups-filters ipp-usb sane avahi nss-mdns fwupd acpid iio-sensor-proxy libinput v4l-utils breeze brightnessctl cargo dconf dolphin firefox git iwd kdialog kate loupe mpv networkmanager  noto-fonts python tk noto-fonts-emoji papirus-icon-theme pipewire pipewire-alsa pipewire-pulse playerctl polkit-kde-agent power-profiles-daemon qt6-svg qt6-wayland rust seahorse sddm sudo wayland zram-generator thermald ttf-dejavu vulkan-intel vulkan-radeon mesa-utils vulkan-tools libva-utils intel-media-driver libva-mesa-driver gnome-keyring wireplumber xdg-desktop-portal xdg-desktop-portal-gtk xdg-utils xorg-xwayland pciutils sof-firmware gsettings-desktop-schemas curl intel-ucode wine winetricks flatpak shared-mime-info desktop-file-utils
+packages=(
+  # KDE Plasma desktop and core utilities
+  plasma-meta plasma-workspace plasma-desktop kwin plasma-nm plasma-pa
+  powerdevil bluedevil plasma-systemmonitor plasma-disks partitionmanager
+  spectacle gwenview okular kcalc konsole kde-gtk-config breeze-gtk
+  sddm-kcm xdg-desktop-portal-kde kio-admin kio-extras ffmpegthumbs
+  kdegraphics-thumbnailers dolphin ark
+  # Browser, terminal, archive formats, and everyday desktop apps
+  firefox kate loupe mpv vlc baobab seahorse filelight
+  unzip zip 7zip unrar
+  # KDE software center and Flatpak integration
+  discover packagekit-qt6 flatpak
+  # Office, documents, and printing
+  libreoffice-fresh cups cups-filters ipp-usb sane avahi nss-mdns
+  # Hardware, laptop, networking, and system utilities
+  networkmanager iwd bluez bluez-utils fwupd acpid iio-sensor-proxy
+  libinput v4l-utils brightnessctl power-profiles-daemon thermald
+  pciutils usbutils parted btrfs-progs dosfstools ntfs-3g
+  zram-generator systemd-timesyncd
+  # Media, graphics, fonts, and desktop integration
+  ffmpeg breeze papirus-icon-theme adw-gtk-theme
+  noto-fonts noto-fonts-emoji ttf-dejavu
+  pipewire pipewire-alsa pipewire-pulse wireplumber playerctl
+  qt6-svg qt6-wayland wayland xorg-xwayland
+  mesa mesa-utils vulkan-tools vulkan-intel vulkan-radeon
+  libva-utils intel-media-driver libva-mesa-driver
+  # Developer and command-line essentials
+  base-devel git curl wget openssh nano vim htop fastfetch
+  bash-completion man-db man-pages
+  # Compatibility runtimes
+  wine winetricks shared-mime-info desktop-file-utils
+  python tk cargo rust dconf gsettings-desktop-schemas
+  gnome-keyring polkit-kde-agent sddm sudo xdg-utils
+)
+pacman -Syu --needed --noconfirm "${packages[@]}"
 
 # Remove obsolete desktop packages and configuration on upgrades.
 legacy_desktop=()
