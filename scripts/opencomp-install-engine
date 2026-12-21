@@ -22,36 +22,39 @@ def main():
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9.-]{0,62}",host): stop("Invalid computer name.")
     if len(pw)<8 or any(x in pw for x in ":\r\n"): stop("Invalid password.")
     if not Path("/sys/firmware/efi").exists(): stop("Boot the USB in UEFI mode.")
-    # Archiso can expose the boot medium by device path, UUID/LABEL, or loop.
-    # Resolve the mounted live medium to its physical parent disk. If that
-    # cannot be proven, fail closed before touching any partition table.
+    # Archiso's kernel command line is the primary source of truth: it
+    # supplies archisodevice= even when the boot mount is not where expected.
+    # Also inspect exact Archiso mountpoints as a fallback. Resolve UUID/LABEL
+    # names and walk block-device ancestry to the physical disk.
     live_sources=[]
-    for target in ("/run/archiso/bootmnt", "/run/archiso/airootfs"):
-        if Path(target).exists():
-            p=subprocess.run(["findmnt","-nro","SOURCE","--target",target],
-                             text=True,capture_output=True)
-            source=p.stdout.strip().split("[",1)[0]
-            if source:
-                if not source.startswith("/dev/"):
-                    q=subprocess.run(["findfs",source],text=True,capture_output=True)
-                    source=q.stdout.strip() if q.returncode==0 else source
-                live_sources.append(source)
+    for token in Path("/proc/cmdline").read_text().split():
+        if token.startswith(("archisodevice=", "img_dev=")):
+            live_sources.append(token.split("=",1)[1])
+    for target in ("/run/archiso/bootmnt", "/run/archiso/bootmnt/"):
+        p=subprocess.run(["findmnt","-rn","-M",target,"-o","SOURCE"],
+                         text=True,capture_output=True)
+        source=p.stdout.strip().split("[",1)[0]
+        if source: live_sources.append(source)
     live_disks=set()
     index=0
+    seen_sources=set()
     while index < len(live_sources):
         source=live_sources[index]; index+=1
+        if not source or source in seen_sources: continue
+        seen_sources.add(source)
+        if not source.startswith("/dev/"):
+            q=subprocess.run(["findfs",source],text=True,capture_output=True)
+            source=q.stdout.strip() if q.returncode==0 else source
+        if not source.startswith("/dev/"): continue
         real=os.path.realpath(source)
         if real.startswith("/dev/loop"):
             backing=subprocess.run(["losetup","-n","-O","BACK-FILE",real],
                                    text=True,capture_output=True)
             backing_file=backing.stdout.strip()
             if backing_file:
-                p=subprocess.run(["findmnt","-nro","SOURCE","--target",backing_file],
+                p=subprocess.run(["findmnt","-rn","-T",backing_file,"-o","SOURCE"],
                                  text=True,capture_output=True)
-                if p.stdout.strip():
-                    live_sources.append(p.stdout.strip().split("[",1)[0])
-            continue
-        if not real.startswith("/dev/"):
+                if p.stdout.strip(): live_sources.append(p.stdout.strip().split("[",1)[0])
             continue
         p=subprocess.run(["lsblk","-s","-nrpo","PATH,TYPE",real],
                          text=True,capture_output=True)
@@ -60,7 +63,7 @@ def main():
             if len(fields)==2 and fields[1]=="disk":
                 live_disks.add(os.path.realpath(fields[0]))
     if not live_disks:
-        stop("Could not identify the physical disk containing the live USB. No disk changes were made. Reboot from the USB in UEFI mode and try again.")
+        stop("Could not resolve archisodevice from the boot command line or Archiso boot mount to a physical disk. No disk changes were made.")
     if os.path.realpath(disk) in live_disks:
         stop("The selected drive contains the running OpenComp USB. Choose another drive.")
     mounted=[x for x in output(["lsblk","-nrpo","MOUNTPOINT",disk]).splitlines() if x.strip()]
