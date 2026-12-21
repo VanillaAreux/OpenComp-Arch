@@ -1,30 +1,33 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 TITLE="OpenComp Installer"
+SOURCE_DIR="/usr/share/opencomp/installer-source"
 command -v kdialog >/dev/null 2>&1 || { echo "OpenComp Installer requires kdialog." >&2; exit 1; }
-command -v archinstall >/dev/null 2>&1 || { kdialog --title "$TITLE" --error "The guided Arch installer is missing from this live image."; exit 1; }
-command -v foot >/dev/null 2>&1 || { kdialog --title "$TITLE" --error "Foot terminal is missing from this live image."; exit 1; }
+for cmd in archinstall konsole arch-chroot; do
+  command -v "$cmd" >/dev/null 2>&1 || { kdialog --title "$TITLE" --error "Required installer component is missing: $cmd"; exit 1; }
+done
+[[ -d "$SOURCE_DIR/scripts" && -f "$SOURCE_DIR/scripts/install-system.sh" ]] || { kdialog --title "$TITLE" --error "The OpenComp installation payload is missing from this ISO. Rebuild the image."; exit 1; }
 [[ "$(uname -m)" == "x86_64" ]] || { kdialog --title "$TITLE" --error "This image supports x86_64 Intel and AMD PCs only."; exit 1; }
 ram_kib="$(awk '/MemTotal:/ {print $2}' /proc/meminfo)"
 physical_cores="$(lscpu -p=CORE,SOCKET 2>/dev/null | awk -F, '!/^#/ && NF >= 2 {seen[$1 ":" $2]=1} END {print length(seen)}')"
 if [[ -n "$physical_cores" && "$physical_cores" -lt 2 ]]; then
-    kdialog --title "$TITLE" --error "OpenComp requires at least a dual-core processor. This computer reports fewer than two physical CPU cores."
-    exit 1
+  kdialog --title "$TITLE" --error "OpenComp requires at least a dual-core processor."
+  exit 1
 fi
 if [[ -z "$ram_kib" || "$ram_kib" -lt 4194304 ]]; then
-    kdialog --title "$TITLE" --error "OpenComp requires at least 4 GiB of RAM. This computer does not meet the minimum."
-    exit 1
+  kdialog --title "$TITLE" --error "OpenComp requires at least 4 GiB of RAM."
+  exit 1
 fi
 if ! curl --fail --silent --show-error --location --max-time 10 https://archlinux.org/ >/dev/null 2>&1; then
-    kdialog --title "$TITLE" --sorry "A working internet connection is required to download the operating system. Connect to Wi-Fi using the network indicator in the top panel, then try again."
-    exit 1
+  kdialog --title "$TITLE" --sorry "A working internet connection is required. Connect to Wi-Fi using the network indicator, then try again."
+  exit 1
 fi
 report="$(opencomp-hardware-report 2>&1)"
 drives="$(lsblk -dpno NAME,SIZE,MODEL,TRAN,TYPE 2>/dev/null | awk '$5 == "disk" {print}' || true)"
 [[ -n "$drives" ]] || drives="No storage devices were detected."
-warning="The installer uses Arch Linux's guided installer. It does not choose a drive or partition for you.
+warning="OpenComp will use Archinstall for disk partitioning and the base system, then automatically install the complete OpenComp desktop and tools.
 
-IMPORTANT: selecting the erase-entire-disk option in the installer deletes data on that drive. Back up anything you need. Do not choose the USB installer or a drive containing files you want to keep.
+IMPORTANT: selecting erase-entire-disk deletes data on that drive. Back up anything important. Never select the USB installer as the destination.
 
 Detected hardware:
 $report
@@ -32,28 +35,36 @@ $report
 Detected drives:
 $drives
 
-Four gigabytes is the minimum; 8 GiB or more is recommended. Connect the laptop to its charger before installing."
+Four gigabytes is the minimum; 8 GiB or more is recommended. Connect the laptop to its charger."
 kdialog --title "$TITLE" --warningyesno "$warning" || exit 0
-kdialog --title "$TITLE" --msgbox "The next window is the guided installer. Choose your destination drive and partitioning mode carefully. KDE Plasma and the OpenComp desktop will be configured by the OpenComp setup script after the base system is installed."
+kdialog --title "$TITLE" --msgbox "Archinstall will open next. Choose your destination drive carefully. For the profile, choose Minimal or a base install—OpenComp installs KDE Plasma itself after Archinstall finishes. Create your normal user account and grant it administrator (wheel) access."
 set +e
 if [[ "$EUID" -eq 0 ]]; then
-    foot --title="OpenComp Installer" archinstall
-    installer_status=$?
+  konsole --nofork -e archinstall
+  installer_status=$?
 else
-    foot --title="OpenComp Installer" sudo -E archinstall
-    installer_status=$?
+  konsole --nofork -e sudo -E archinstall
+  installer_status=$?
 fi
 set -e
-if [[ "$installer_status" -eq 0 ]]; then
-    kdialog --title "$TITLE" --msgbox "The guided base installation finished. Boot into the newly installed system, connect to the internet, then complete the OpenComp desktop setup with:
-
-git clone https://github.com/VanillaAreux/OpenComp-Arch.git
-cd OpenComp-Arch
-sudo ./scripts/install-system.sh
-
-That installs KDE Plasma (Wayland), OpenComp branding, OCM, and laptop support packages.
-
-Remove the USB drive before booting the installed system."
-else
-    kdialog --title "$TITLE" --sorry "The guided installer exited with status $installer_status. No automatic reboot was started. Review /var/log/archinstall/ before trying again."
+if [[ "$installer_status" -ne 0 ]]; then
+  kdialog --title "$TITLE" --sorry "Archinstall exited with status $installer_status. No automatic reboot was started. Review /var/log/archinstall/."
+  exit "$installer_status"
 fi
+if [[ ! -f /mnt/etc/arch-release ]]; then
+  kdialog --title "$TITLE" --error "Archinstall finished, but its installed system was not found at /mnt. The OpenComp setup was not run, so do not reboot yet. Check that the target system is mounted at /mnt, then run: arch-chroot /mnt /opt/opencomp-setup/scripts/install-system.sh"
+  exit 1
+fi
+kdialog --title "$TITLE" --passivepopup "Installing OpenComp onto the target system. This can take a while; keep the computer connected to power and the internet." 8
+install -d /mnt/opt/opencomp-setup
+cp -a "$SOURCE_DIR/." /mnt/opt/opencomp-setup/
+chmod 0755 /mnt/opt/opencomp-setup/scripts/install-system.sh
+if ! arch-chroot /mnt /usr/bin/env OPENCOMP_INSTALL_IN_CHROOT=1 /usr/bin/bash /opt/opencomp-setup/scripts/install-system.sh; then
+  kdialog --title "$TITLE" --error "The base Arch system was installed, but OpenComp setup failed. The setup files remain at /opt/opencomp-setup on the target system. Check the terminal output and retry with: sudo /opt/opencomp-setup/scripts/install-system.sh"
+  exit 1
+fi
+kdialog --title "$TITLE" --msgbox "OpenComp has been installed successfully.
+
+The target system now includes KDE Plasma, the OpenComp Ember desktop, OpenComp tools, curated applications, laptop services, and OpenComp system identity.
+
+Remove the USB drive and reboot into OpenComp."
