@@ -54,6 +54,8 @@ install -D -m 0755 "$ROOT_DIR/target/release/ocm" "$TEMP_PROFILE/airootfs/usr/bi
 install -D -m 0755 "$ROOT_DIR/scripts/ocm-manager" "$TEMP_PROFILE/airootfs/usr/local/bin/opencomp-ocm-manager"
 install -D -m 0755 "$ROOT_DIR/scripts/opencomp-welcome" "$TEMP_PROFILE/airootfs/usr/local/bin/opencomp-welcome"
 install -D -m 0755 "$ROOT_DIR/scripts/opencomp-installer" "$TEMP_PROFILE/airootfs/usr/local/bin/opencomp-installer"
+install -D -m 0755 "$ROOT_DIR/scripts/opencomp-install-engine" "$TEMP_PROFILE/airootfs/usr/local/bin/opencomp-install-engine"
+install -D -m 0644 "$ROOT_DIR/scripts/opencomp-installer.py" "$TEMP_PROFILE/airootfs/usr/local/share/opencomp/installer/opencomp-installer.py"
 install -D -m 0755 "$ROOT_DIR/scripts/opencomp-hardware-report" "$TEMP_PROFILE/airootfs/usr/local/bin/opencomp-hardware-report"
 install -D -m 0755 "$ROOT_DIR/scripts/opencomp-driver-assistant" "$TEMP_PROFILE/airootfs/usr/local/bin/opencomp-driver-assistant"
 install -D -m 0755 "$ROOT_DIR/scripts/opencomp-app" "$TEMP_PROFILE/airootfs/usr/local/bin/opencomp-app"
