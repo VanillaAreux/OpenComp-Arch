@@ -30,6 +30,10 @@ echo "Applied a 10-second USB device discovery delay to $BOOT_ENTRY_COUNT boot c
 sed -i '/^#\[multilib\]/,/^#Include/s/^#//' "$TEMP_PROFILE/pacman.conf"
 cat "$RELENG_PROFILE/packages.x86_64" "$PROJECT_PROFILE/packages.opencomp.x86_64" | awk 'NF && !/^#/ && !seen[$0]++ { print }' > "$TEMP_PROFILE/packages.x86_64"
 cp -a "$PROJECT_PROFILE/airootfs/." "$TEMP_PROFILE/airootfs/"
+# Ship the complete installer payload so the live installer can configure the
+# freshly installed target system without requiring a manual clone/setup step.
+install -d "$TEMP_PROFILE/airootfs/usr/share/opencomp/installer-source"
+cp -a "$ROOT_DIR/assets" "$ROOT_DIR/profiles" "$ROOT_DIR/apps" "$ROOT_DIR/scripts" "$ROOT_DIR/tools" "$ROOT_DIR/Cargo.toml" "$TEMP_PROFILE/airootfs/usr/share/opencomp/installer-source/"
 # The airootfs overlay is copied before pacstrap installs packages. The
 # shared-mime-info and desktop-file-utils package hooks register these files
 # after installation, so do not run their tools inside the pre-package overlay.
