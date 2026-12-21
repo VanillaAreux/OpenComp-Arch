@@ -22,11 +22,47 @@ def main():
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9.-]{0,62}",host): stop("Invalid computer name.")
     if len(pw)<8 or any(x in pw for x in ":\r\n"): stop("Invalid password.")
     if not Path("/sys/firmware/efi").exists(): stop("Boot the USB in UEFI mode.")
-    boot_src=subprocess.run(["findmnt","-nro","SOURCE","/run/archiso/bootmnt"],text=True,capture_output=True).stdout.strip()
-    if not boot_src: stop("Could not identify the live USB device. Refusing to risk installing onto the installer media.")
-    parent=subprocess.run(["lsblk","-ndo","PKNAME",boot_src],text=True,capture_output=True).stdout.strip()
-    boot_disk="/dev/"+parent if parent else boot_src
-    if os.path.realpath(boot_disk)==os.path.realpath(disk): stop("The selected drive contains the running OpenComp USB. Choose another drive.")
+    # Archiso can expose the boot medium by device path, UUID/LABEL, or loop.
+    # Resolve the mounted live medium to its physical parent disk. If that
+    # cannot be proven, fail closed before touching any partition table.
+    live_sources=[]
+    for target in ("/run/archiso/bootmnt", "/run/archiso/airootfs"):
+        if Path(target).exists():
+            p=subprocess.run(["findmnt","-nro","SOURCE","--target",target],
+                             text=True,capture_output=True)
+            source=p.stdout.strip().split("[",1)[0]
+            if source:
+                if not source.startswith("/dev/"):
+                    q=subprocess.run(["findfs",source],text=True,capture_output=True)
+                    source=q.stdout.strip() if q.returncode==0 else source
+                live_sources.append(source)
+    live_disks=set()
+    index=0
+    while index < len(live_sources):
+        source=live_sources[index]; index+=1
+        real=os.path.realpath(source)
+        if real.startswith("/dev/loop"):
+            backing=subprocess.run(["losetup","-n","-O","BACK-FILE",real],
+                                   text=True,capture_output=True)
+            backing_file=backing.stdout.strip()
+            if backing_file:
+                p=subprocess.run(["findmnt","-nro","SOURCE","--target",backing_file],
+                                 text=True,capture_output=True)
+                if p.stdout.strip():
+                    live_sources.append(p.stdout.strip().split("[",1)[0])
+            continue
+        if not real.startswith("/dev/"):
+            continue
+        p=subprocess.run(["lsblk","-s","-nrpo","PATH,TYPE",real],
+                         text=True,capture_output=True)
+        for line in p.stdout.splitlines():
+            fields=line.split()
+            if len(fields)==2 and fields[1]=="disk":
+                live_disks.add(os.path.realpath(fields[0]))
+    if not live_disks:
+        stop("Could not identify the physical disk containing the live USB. No disk changes were made. Reboot from the USB in UEFI mode and try again.")
+    if os.path.realpath(disk) in live_disks:
+        stop("The selected drive contains the running OpenComp USB. Choose another drive.")
     mounted=[x for x in output(["lsblk","-nrpo","MOUNTPOINT",disk]).splitlines() if x.strip()]
     if mounted: stop("The selected drive has mounted partitions. Unmount them before installing; no disk changes were made.")
     if mode=="alongside":
