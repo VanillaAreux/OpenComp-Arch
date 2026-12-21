@@ -32,7 +32,7 @@ Build the ISO on Arch Linux or download the development ISO from GitHub Releases
 
 The installer launches Archinstall's guided text interface for disk partitioning, bootloader, user account, and the base system. Choose a minimal/base profile; OpenComp installs KDE Plasma itself. The installer does not select or erase a disk automatically. Choosing an erase-entire-disk layout deletes data on that disk. The first version does not provide a tested one-click Windows dual-boot flow.
 
-When Archinstall finishes, the OpenComp installer automatically applies the complete OpenComp system layer to the target installation before you reboot. It installs KDE Plasma, the OpenComp Ember desktop integration, OCM, OpenComp Updater, and the original OpenComp application suite:
+When Archinstall finishes, the OpenComp installer automatically applies the complete OpenComp system layer to the target installation before you reboot. It installs KDE Plasma, the OpenComp Ember desktop integration, OCM, OpenComp Updater, and the original OpenComp application suite, Firefox, Konsole, Ark with ZIP/7z/RAR support, VLC, LibreOffice, Discover/Flatpak, and common system/developer utilities:
 
 - **Updater** installs and maintains Plasma, removes obsolete Niri/Waybar components from older installations after backing up their configuration, updates Arch packages, and refreshes OpenComp apps and tools.
 - **Home** is the Ember workspace dashboard with quick access to system tools and apps.
