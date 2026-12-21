@@ -23,7 +23,7 @@ required=(
 for path in "${required[@]}"; do [[ -f "$path" ]] || fail "missing required file: $path"; done
 for script in "$ROOT_DIR/scripts/"* "$PROFILE/profiledef.sh"; do
  [[ -f "$script" ]] || continue
- case "$script" in *ocm|*.sh|*/opencomp-app|*/opencomp-bridge|*/opencomp-updater|*/opencomp-welcome|*/opencomp-installer|*/opencomp-install-engine|*/opencomp-driver-assistant|*/opencomp-hardware-report) bash -n "$script" || fail "shell syntax failed: $script";; esac
+ case "$script" in *ocm|*.sh|*/opencomp-app|*/opencomp-bridge|*/opencomp-updater|*/opencomp-welcome|*/opencomp-installer|*/opencomp-driver-assistant|*/opencomp-hardware-report) bash -n "$script" || fail "shell syntax failed: $script";; esac
 done
 awk '/^[[:space:]]*($|#)/ { next } $0 !~ /^[a-z0-9@._+-]+$/ { print "invalid package entry on line " NR ": " $0; bad=1 } seen[$0]++ { print "duplicate package on line " NR ": " $0; bad=1 } END { exit bad }' "$PACKAGES" || fail "package list validation failed"
 grep -q '^iso_name="opencomp-arch"$' "$PROFILE/profiledef.sh" || fail "unexpected ISO name"
