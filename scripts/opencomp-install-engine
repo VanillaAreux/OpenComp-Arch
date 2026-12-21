@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""Root-side installer engine. Only creates filesystems in newly created OpenComp partitions."""
+import json, os, re, shutil, subprocess, sys
+from pathlib import Path
+
+def run(args, input=None):
+    print("$ "+" ".join(map(str,args)),flush=True)
+    return subprocess.run(args,input=input,text=True,check=True)
+def output(args):
+    return subprocess.check_output(args,text=True)
+def stop(message):
+    raise RuntimeError(message)
+def main():
+    if os.geteuid()!=0: stop("Installer engine must run as root.")
+    c=json.load(sys.stdin); disk=c.get("disk",""); mode=c.get("mode")
+    user=c.get("username",""); host=c.get("hostname",""); pw=c.get("password","")
+    tz=c.get("timezone","UTC")
+    if not re.fullmatch(r"/dev/[A-Za-z0-9._-]+",disk) or not Path(disk).exists(): stop("Invalid destination drive.")
+    if output(["lsblk","-dn","-o","TYPE",disk]).strip()!="disk": stop("Destination must be a whole disk.")
+    if mode not in ("erase","alongside"): stop("Invalid installation mode.")
+    if not re.fullmatch(r"[a-z_][a-z0-9_-]{0,31}",user): stop("Invalid username.")
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9.-]{0,62}",host): stop("Invalid computer name.")
+    if len(pw)<8 or any(x in pw for x in ":\r\n"): stop("Invalid password.")
+    if not Path("/sys/firmware/efi").exists(): stop("Boot the USB in UEFI mode.")
+    if mode=="alongside":
+        esp=None
+        for line in output(["lsblk","-nrpo","NAME,FSTYPE,PARTTYPE",disk]).splitlines():
+            f=line.split()
+            if len(f)>=3 and f[1].lower() in ("vfat","fat","fat32") and f[2].lower()=="c12a7328-f81f-11d2-ba4b-00a0c93ec93b": esp=f[0]; break
+        if not esp: stop("No EFI System Partition found. This dual-boot path requires an existing UEFI EFI partition.")
+        free=output(["parted","-m","-s",disk,"unit","MiB","print","free"])
+        spaces=[]
+        for line in free.splitlines():
+            f=line.rstrip(";").split(":")
+            if len(f)>=5 and f[4]=="free":
+                try:
+                    a=float(f[1].removesuffix("MiB")); b=float(f[2].removesuffix("MiB"))
+                    if b-a>=40000: spaces.append((b-a,a,b))
+                except ValueError: pass
+        if not spaces: stop("No unallocated space of at least 40 GiB found. Shrink Windows in Disk Management and leave the space unallocated; this installer will not resize Windows.")
+        _,a,b=max(spaces)
+        run(["parted","-s",disk,"mkpart","OpenComp","ext4",f"{a+1:.2f}MiB",f"{b-1:.2f}MiB"])
+        run(["partprobe",disk]); run(["udevadm","settle"])
+        found=[]
+        for line in output(["lsblk","-nrpo","NAME,PARTLABEL",disk]).splitlines():
+            f=line.split(maxsplit=1)
+            if len(f)==2 and f[1]=="OpenComp": found.append(f[0])
+        if len(found)!=1: stop("Could not uniquely identify the new OpenComp partition; stopping without formatting anything.")
+        root=found[0]
+        print("Using existing EFI partition "+esp+"; no existing partition will be formatted.",flush=True)
+    else:
+        if c.get("confirm_erase")!=disk: stop("Erase confirmation does not match destination.")
+        run(["parted","-s",disk,"mklabel","gpt"])
+        run(["parted","-s",disk,"mkpart","ESP","fat32","1MiB","1025MiB"])
+        run(["parted","-s",disk,"set","1","esp","on"])
+        run(["parted","-s",disk,"mkpart","OpenComp","ext4","1025MiB","100%"])
+        run(["partprobe",disk]); run(["udevadm","settle"])
+        found={}
+        for line in output(["lsblk","-nrpo","NAME,PARTLABEL",disk]).splitlines():
+            f=line.split(maxsplit=1)
+            if len(f)==2: found[f[1]]=f[0]
+        if "ESP" not in found or "OpenComp" not in found: stop("Could not identify new partitions.")
+        esp,root=found["ESP"],found["OpenComp"]
+        run(["mkfs.fat","-F32",esp])
+    print("Formatting only the new OpenComp root partition...",flush=True)
+    run(["mkfs.ext4","-F","-L","OpenComp",root])
+    Path("/mnt").mkdir(exist_ok=True); run(["mount",root,"/mnt"])
+    Path("/mnt/boot").mkdir(exist_ok=True); run(["mount",esp,"/mnt/boot"])
+    print("Installing base packages...",flush=True)
+    run(["pacstrap","-K","/mnt","base","linux","linux-firmware","intel-ucode","amd-ucode","grub","efibootmgr","os-prober","sudo","networkmanager","git","curl","python","base-devel"])
+    with open("/mnt/etc/fstab","w") as f: subprocess.run(["genfstab","-U","/mnt"],stdout=f,text=True,check=True)
+    run(["arch-chroot","/mnt","ln","-sf",f"/usr/share/zoneinfo/{tz}","/etc/localtime"])
+    run(["arch-chroot","/mnt","hwclock","--systohc"])
+    Path("/mnt/etc/locale.gen").write_text("en_US.UTF-8 UTF-8\n")
+    Path("/mnt/etc/locale.conf").write_text("LANG=en_US.UTF-8\n")
+    run(["arch-chroot","/mnt","locale-gen"])
+    Path("/mnt/etc/hostname").write_text(host+"\n")
+    Path("/mnt/etc/hosts").write_text(f"127.0.0.1 localhost\n::1 localhost\n127.0.1.1 {host}.localdomain {host}\n")
+    run(["arch-chroot","/mnt","useradd","-m","-G","wheel","-s","/bin/bash",user])
+    run(["arch-chroot","/mnt","chpasswd"],f"{user}:{pw}\n")
+    Path("/mnt/etc/sudoers.d").mkdir(exist_ok=True)
+    Path("/mnt/etc/sudoers.d/10-wheel").write_text("%wheel ALL=(ALL:ALL) ALL\n")
+    os.chmod("/mnt/etc/sudoers.d/10-wheel",0o440)
+    src=Path("/usr/share/opencomp/installer-source")
+    if not (src/"scripts/install-system.sh").is_file(): stop("OpenComp installer payload is missing from the ISO.")
+    shutil.copytree(src,"/mnt/opt/opencomp-setup",dirs_exist_ok=True)
+    print("Installing the OpenComp desktop and software suite...",flush=True)
+    run(["arch-chroot","/mnt","/usr/bin/env","OPENCOMP_INSTALL_IN_CHROOT=1","/usr/bin/bash","/opt/opencomp-setup/scripts/install-system.sh"])
+    grub=Path("/mnt/etc/default/grub")
+    s=grub.read_text() if grub.exists() else ""
+    s=re.sub(r"^#?GRUB_DISABLE_OS_PROBER=.*$","GRUB_DISABLE_OS_PROBER=false",s,flags=re.M)
+    if "GRUB_DISABLE_OS_PROBER=" not in s: s+="\nGRUB_DISABLE_OS_PROBER=false\n"
+    grub.write_text(s)
+    run(["arch-chroot","/mnt","grub-install","--target=x86_64-efi","--efi-directory=/boot","--bootloader-id=OpenComp"])
+    run(["arch-chroot","/mnt","grub-mkconfig","-o","/boot/grub/grub.cfg"])
+    run(["arch-chroot","/mnt","systemctl","enable","NetworkManager"])
+    print("Installation finished. Windows and other existing partitions were preserved in alongside mode.",flush=True)
+    print("Remove the USB and reboot.",flush=True)
+if __name__=="__main__":
+    try: main()
+    except subprocess.CalledProcessError as e: print(f"ERROR: command failed ({e.returncode}): {e.cmd}",flush=True); sys.exit(1)
+    except Exception as e: print("ERROR: "+str(e),flush=True); sys.exit(1)
