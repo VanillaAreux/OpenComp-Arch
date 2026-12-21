@@ -29,11 +29,16 @@ awk '/^[[:space:]]*($|#)/ { next } $0 !~ /^[a-z0-9@._+-]+$/ { print "invalid pac
 grep -q '^iso_name="opencomp-arch"$' "$PROFILE/profiledef.sh" || fail "unexpected ISO name"
 [[ -f "$PROFILE/airootfs/etc/sudoers.d/10-opencomp-live" ]] || fail "live sudoers rule is missing"
 grep -qx "opencomp ALL=(ALL:ALL) NOPASSWD: ALL" "$PROFILE/airootfs/etc/sudoers.d/10-opencomp-live" || fail "live opencomp user does not have passwordless sudo"
-grep -qx '/etc/sudoers.d/10-opencomp-live' <(grep -F '/etc/sudoers.d/10-opencomp-live' "$PROFILE/profiledef.sh" | sed -E 's/.*\["([^"]+)"\].*/\1/') || fail "live sudoers permissions are not declared in profile"
+grep -Fq '["/etc/sudoers.d/10-opencomp-live"]="0:0:440"' "$PROFILE/profiledef.sh" || fail "live sudoers permissions are not declared in profile"
 for package in plasma-meta plasma-workspace plasma-desktop kwin plasma-nm plasma-pa powerdevil bluedevil konsole dolphin sddm networkmanager xdg-desktop-portal-kde kdialog qt6-svg xdg-utils archinstall pciutils zram-generator python tk wine winetricks flatpak mesa-utils vulkan-tools libva-utils; do grep -qx "$package" "$PACKAGES" || fail "required package missing: $package"; done
 for forbidden in niri waybar swaybg mako; do ! grep -qx "$forbidden" "$PACKAGES" || fail "Niri component remains in package list: $forbidden"; done
 if find "$PROFILE/airootfs" -iname '*niri*' -o -iname '*waybar*' | grep -q .; then fail "Niri/Waybar configuration remains in live filesystem"; fi
 grep -q '4194304' "$ROOT_DIR/scripts/opencomp-installer" || fail "4 GiB memory floor missing"
+grep -q 'arch-chroot /mnt' "$ROOT_DIR/scripts/opencomp-installer" || fail "installer does not apply OpenComp to the installed target"
+grep -q 'konsole --nofork' "$ROOT_DIR/scripts/opencomp-installer" || fail "installer terminal is not Konsole"
+! grep -q 'foot' "$ROOT_DIR/scripts/opencomp-installer" || fail "installer still requires Foot"
+grep -q 'installer-source' "$ROOT_DIR/scripts/build-iso.sh" || fail "complete installer payload is not bundled in the ISO"
+grep -q 'OPENCOMP_INSTALL_IN_CHROOT' "$ROOT_DIR/scripts/install-system.sh" || fail "system setup cannot run inside the target chroot"
 grep -q 'PKGS+=(nvidia-open nvidia-prime nvidia-settings)' "$ROOT_DIR/scripts/opencomp-driver-assistant" || fail "optional NVIDIA driver recommendation missing"
 grep -q 'opencomp-updater' "$ROOT_DIR/scripts/build-iso.sh" || fail "updater is not bundled in ISO"
 grep -q 'opencomp-boot-report' "$ROOT_DIR/scripts/build-iso.sh" || fail "boot report is not bundled in ISO"
